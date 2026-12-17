@@ -169,7 +169,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-bold">Google Gemini API Key</h2>
-          <p class="text-xs text-slate-500">Saved permanently in IndexedDB &amp; localStorage. Auto-retries 503/429 spikes (3x) and falls back to 2.5-flash-lite / 3.5-flash if busy.</p>
+          <p class="text-xs text-slate-500">Saved permanently in IndexedDB &amp; localStorage. Auto-retries 503/429 spikes up to 5 attempts: gemini-3.5-flash-lite (attempts 1–3), then gemini-3.5-flash (attempts 4–5).</p>
         </div>
         <span id="gemini-key-status" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600">No Key Saved</span>
       </div>
@@ -430,7 +430,8 @@
 
     const IDB_NAME = 'HKCAD_Logbook_DB', IDB_VERSION = 2, IDB_STORE_FLIGHTS = 'flights', IDB_STORE_META = 'meta';
     const LS_MIRROR_KEY = 'hkcad_logbook_v1', LEGACY_ENTRIES_KEY = 'hkcad_cad407_entries_v1', LEGACY_SETTINGS_KEY = 'hkcad_cad407_settings_v1', LEGACY_GEMINI_KEY = 'hkcad_cad407_gemini_key_v1';
-    const ROWS_PER_PAGE = 14;
+    const ROWS_PER_PAGE = 14;       // on-screen logbook pagination
+    const PDF_ROWS_PER_PAGE = 18;   // HKCAD exported PDF: max flight rows per A4 landscape page
 
     let idbHandle = null, isStoragePersistent = false, geminiApiKey = '', entries = [];
     let settings = { schemaVersion: 4, pilotName: '', licenseNo: '', darkMode: false, viewMode: window.innerWidth < 768 ? 'cards' : 'table', opening: createZeroTotals() };
@@ -597,22 +598,42 @@
     function sumDayNightDec(o) { return round1((o.dayP1||0)+(o.dayP1US||0)+(o.dayP2||0)+(o.dayP2X||0)+(o.dayPUT||0)+(o.nightP1||0)+(o.nightP1US||0)+(o.nightP2||0)+(o.nightP2X||0)+(o.nightPUT||0)); }
     function normalizeClockField(el) { const m = parseClockToMinutes(el.value); if (m !== null) el.value = formatClock(m); }
 
-    // HKCAD Rules 1–4
+    // ------------------------------------------------------------------
+    // HKCAD credited block-time rules
+    // Sector airport = Destination ICAO. If Destination is VHHH (inbound
+    // to Hong Kong), the Origin ICAO is used instead.
+    //  - Short-Haul (100%): V, R, Z, W, O (except OMDB), or YPPH (Perth)
+    //  - Medium-Long (OMDB or Y* except YPPH):
+    //        Credited = ((Block - 120) * 2/3) + 120   (Block <= 120 -> Block)
+    //  - Long-Haul (K, PH, PA, C, E, L, D, F, G, H):
+    //        Credited = ((Block - 120) / 2) + 120     (Block <= 120 -> Block)
+    // ------------------------------------------------------------------
     function getHKCADSectorInfo(depIcao, arrIcao) {
       const dep = String(depIcao || '').trim().toUpperCase(), arr = String(arrIcao || '').trim().toUpperCase();
-      const sector = (arr === 'VHHH' && dep && dep !== 'VHHH') ? dep : (arr || dep);
+      let sector = arr;
+      if (arr === 'VHHH' && dep && dep !== 'VHHH') sector = dep;
+      if (!sector) sector = dep;
       if (!sector) return { sector: '', haulType: 'Short-Haul (100%)' };
-      if (sector === 'YPPH' || ((sector.startsWith('V') || sector.startsWith('R') || sector.startsWith('Z') || sector.startsWith('W') || sector.startsWith('O')) && sector !== 'OMDB')) return { sector, haulType: 'Short-Haul (100%)' };
-      if (sector.startsWith('K') || sector.startsWith('PH') || sector.startsWith('PA') || sector.startsWith('E') || sector.startsWith('L') || sector.startsWith('D') || sector.startsWith('F') || sector.startsWith('G') || sector.startsWith('H')) return { sector, haulType: 'Long-Haul (1/2 + 1.5h)' };
-      if (sector === 'OMDB' || (sector.startsWith('Y') && sector !== 'YPPH')) return { sector, haulType: 'Med-Long (1/3 + 1.5h)' };
+
+      const c = sector.charAt(0);
+
+      // Short-Haul: Asia / India / Perth
+      if (sector === 'YPPH' || (['V', 'R', 'Z', 'W', 'O'].includes(c) && sector !== 'OMDB')) return { sector, haulType: 'Short-Haul (100%)' };
+
+      // Medium-Long Haul: Dubai or Australia other than Perth
+      if (sector === 'OMDB' || (c === 'Y' && sector !== 'YPPH')) return { sector, haulType: 'Med-Long (2/3 after 2h)' };
+
+      // Long-Haul: US, Canada, Europe, Africa
+      if (['K', 'C', 'E', 'L', 'D', 'F', 'G', 'H'].includes(c) || sector.startsWith('PH') || sector.startsWith('PA')) return { sector, haulType: 'Long-Haul (1/2 after 2h)' };
+
       return { sector, haulType: 'Standard (100%)' };
     }
     function getHKCADCreditedMinutes(totalBlockMins, depIcao, arrIcao) {
       if (!totalBlockMins || totalBlockMins <= 0) return { creditedMins: 0, haulType: '' };
       const { haulType } = getHKCADSectorInfo(depIcao, arrIcao);
       let c = totalBlockMins;
-      if (haulType.startsWith('Long-Haul')) c = (totalBlockMins / 2) + 90;
-      else if (haulType.startsWith('Med-Long')) c = (totalBlockMins / 3) + 90;
+      if (haulType.startsWith('Long-Haul')) c = totalBlockMins <= 120 ? totalBlockMins : (((totalBlockMins - 120) / 2) + 120);
+      else if (haulType.startsWith('Med-Long')) c = totalBlockMins <= 120 ? totalBlockMins : (((totalBlockMins - 120) * (2 / 3)) + 120);
       return { creditedMins: Math.min(totalBlockMins, Math.max(0, c)), haulType };
     }
     function splitHKBaseDayNight(offMins, totalBlockMins) {
@@ -925,7 +946,7 @@
     }
     function deleteEntry(id) { if (!confirm('Delete this entry?')) return; entries = entries.filter(e => e.id !== id); persistAllState(true, false); renderLogbook(); }
 
-    // AI Smart Import + Image Compression + Gemini Retry/Fallback
+    // AI Smart Import + Image Compression + Gemini Retry
     function getStoredGeminiKey() { return (geminiApiKey || '').replace(/[^\x20-\x7E]/g, '').trim(); }
     function loadGeminiKeyUI() {
       const k = getStoredGeminiKey(), st = document.getElementById('gemini-key-status');
@@ -992,33 +1013,53 @@
       return m.includes('high demand') || m.includes('overloaded') || m.includes('unavailable') || m.includes('resource exhausted') || m.includes('try again');
     }
 
-    async function callGeminiWithRetry(modelName, apiKey, payload, maxRetries, btnTextEl) {
+    // Auto-retry plan: ONLY these two models are ever called.
+    //   Attempts 1-3: gemini-3.5-flash-lite
+    //   Attempts 4-5: gemini-3.5-flash
+    const GEMINI_ATTEMPT_MODELS = [
+      'gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.5-flash-lite',
+      'gemini-3.5-flash', 'gemini-3.5-flash'
+    ];
+
+    async function callGeminiOnce(modelName, apiKey, payload) {
       const apiHost = 'generativelanguage' + '.googleapis.com';
       const endpoint = 'https://' + apiHost + '/v1beta/models/' + modelName + ':generateContent?key=' + encodeURIComponent(apiKey.trim());
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const rawBody = await res.text();
+      let data = null;
+      try { data = JSON.parse(rawBody); } catch {}
+      if (res.ok) return data;
+      const errMsg = data?.error?.message || `HTTP ${res.status} error`;
+      const err = new Error(errMsg);
+      err.status = res.status;
+      err.isBusy = isGeminiBusyError(res.status, errMsg);
+      throw err;
+    }
+
+    async function callGeminiWithRetry(apiKey, payload, btnTextEl) {
+      let lastErr = null;
+      for (let attempt = 0; attempt < GEMINI_ATTEMPT_MODELS.length; attempt++) {
+        const modelName = GEMINI_ATTEMPT_MODELS[attempt];
         if (attempt > 0) {
-          setAIStatus('info', `Server busy (${modelName}), retrying automatically (${attempt}/${maxRetries})...`);
-          btnTextEl.textContent = `Retrying (${attempt}/${maxRetries})...`;
+          const switching = modelName !== GEMINI_ATTEMPT_MODELS[attempt - 1];
+          setAIStatus('info', `Server busy, ${switching ? 'switching to ' + modelName + ' and ' : ''}retrying automatically (attempt ${attempt + 1}/${GEMINI_ATTEMPT_MODELS.length})...`);
+          btnTextEl.textContent = `Retrying (${attempt + 1}/${GEMINI_ATTEMPT_MODELS.length})...`;
           await sleepMs(3000);
         }
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const rawBody = await res.text();
-        let data = null;
-        try { data = JSON.parse(rawBody); } catch {}
-        if (res.ok) return { data, modelUsed: modelName };
-
-        const errMsg = data?.error?.message || `HTTP ${res.status} error`;
-        const busy = isGeminiBusyError(res.status, errMsg);
-        if (busy && attempt < maxRetries) continue;
-        const err = new Error(errMsg);
-        err.status = res.status;
-        err.isBusy = busy;
-        throw err;
+        try {
+          const data = await callGeminiOnce(modelName, apiKey, payload);
+          return { data, modelUsed: modelName, attemptsUsed: attempt + 1 };
+        } catch (err) {
+          lastErr = err;
+          if (err.isBusy && attempt < GEMINI_ATTEMPT_MODELS.length - 1) continue;
+          throw err;
+        }
       }
+      throw lastErr || new Error('Gemini request failed.');
     }
 
     async function parseWithGemini() {
@@ -1043,37 +1084,15 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       if (aiImageBase64 && aiImageMime) parts.push({ inline_data: { mime_type: aiImageMime, data: aiImageBase64 } });
       const payload = { contents: [{ parts: parts }], generationConfig: { responseMimeType: 'application/json' } };
 
-      const modelsToTry = [
-        { name: 'gemini-3.5-flash-lite', retries: 3 },
-        { name: 'gemini-2.5-flash-lite', retries: 1 },
-        { name: 'gemini-3.5-flash', retries: 1 }
-      ];
-
       try {
-        let result = null, lastErr = null;
-        for (let idx = 0; idx < modelsToTry.length; idx++) {
-          const m = modelsToTry[idx];
-          if (idx > 0) {
-            setAIStatus('info', `Primary model still busy, falling back to ${m.name}...`);
-            txt.textContent = `Fallback: ${m.name}...`;
-          }
-          try {
-            result = await callGeminiWithRetry(m.name, apiKey, payload, m.retries, txt);
-            break;
-          } catch (err) {
-            lastErr = err;
-            // Fallback on busy/overloaded/503/429 or model-not-found (404)
-            if (idx < modelsToTry.length - 1 && (err.isBusy || err.status === 404)) continue;
-            throw err;
-          }
-        }
+        const result = await callGeminiWithRetry(apiKey, payload, txt);
         const rawModelText = result?.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         if (!rawModelText) throw new Error('Empty response from Gemini.');
         const arr = parseGeminiJSONArray(rawModelText);
         if (!Array.isArray(arr) || !arr.length) return setAIStatus('error', 'No flights extracted.');
         aiPreviewRows = arr.map((it, i) => normalizeAIParsedItem(it, i));
         renderAIPreviewTable();
-        setAIStatus('success', `Extracted ${aiPreviewRows.length} flight(s) via ${result.modelUsed} with all 5 HKCAD rules applied.`);
+        setAIStatus('success', `Extracted ${aiPreviewRows.length} flight(s) via ${result.modelUsed} (attempt ${result.attemptsUsed}) with all HKCAD rules applied.`);
       } catch (err) {
         setAIStatus('error', `Gemini API Error: ${err.message}`);
       } finally {
@@ -1233,13 +1252,18 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       o.block = sumDayNightDec(o); settings.opening = o; persistAllState(false, true); closeSettingsModal(); renderLogbook(); showToast('Settings saved.');
     }
     function toggleTheme() { settings.darkMode = !settings.darkMode; applyTheme(); persistAllState(false, true); }
-    function applyTheme() { document.documentElement.classList.toggle('dark', settings.darkMode); document.getElementById('theme-icon-sun').classList.toggle('hidden', !settings.darkMode); document.getElementById('theme-icon-moon').classList.toggle('hidden', settings.darkMode); }
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', settings.darkMode);
+      const sun = document.getElementById('theme-icon-sun'), moon = document.getElementById('theme-icon-moon');
+      if (sun) sun.classList.toggle('hidden', !settings.darkMode);
+      if (moon) moon.classList.toggle('hidden', settings.darkMode);
+    }
     function clearAllData() { if (!confirm('Delete ALL flight entries permanently?')) return; entries = []; try { localStorage.removeItem(LEGACY_ENTRIES_KEY); } catch {} persistAllState(true, false); closeSettingsModal(); renderLogbook(); }
     function loadSampleData() {
       const s = [
         { date: '2026-11-04', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. C.Chan', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'RJTT', onUtc: '05:15', dayTO: 1, dayLdg: 1, nightTO: 0, nightLdg: 0, instTime: '03:40', remarks: 'Short-haul 100% -> P1(U/S)' },
-        { date: '2026-11-06', aircraftType: 'B777-300ER', registration: 'B-KPY', picName: 'Capt. C.Chan', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '16:30', arrIcao: 'EGLL', onUtc: '05:30', dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0, instTime: '08:00', remarks: 'Long-haul (1/2+1.5h) -> P2' },
-        { date: '2026-11-12', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. M.Ho', copilotName: 'SELF', isSim: false, depIcao: 'OMDB', offUtc: '18:00', arrIcao: 'VHHH', onUtc: '02:00', dayTO: 0, dayLdg: 1, nightTO: 1, nightLdg: 0, instTime: '04:00', remarks: 'Return VHHH checks OMDB -> P1(U/S)' },
+        { date: '2026-11-06', aircraftType: 'B777-300ER', registration: 'B-KPY', picName: 'Capt. C.Chan', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '16:30', arrIcao: 'EGLL', onUtc: '05:30', dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0, instTime: '08:00', remarks: 'Long-haul (1/2 after 2h) -> P2' },
+        { date: '2026-11-12', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. M.Ho', copilotName: 'SELF', isSim: false, depIcao: 'OMDB', offUtc: '18:00', arrIcao: 'VHHH', onUtc: '02:00', dayTO: 0, dayLdg: 1, nightTO: 1, nightLdg: 0, instTime: '04:00', remarks: 'Inbound VHHH checks OMDB (2/3 after 2h) -> P1(U/S)' },
         { date: '2026-11-14', aircraftType: 'A350-900', registration: 'B-LRB', picName: 'Capt. K.Lam', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '07:00', arrIcao: 'YPPH', onUtc: '14:45', dayTO: 1, dayLdg: 0, nightTO: 0, nightLdg: 1, instTime: '06:00', remarks: 'Perth YPPH Short-haul 100% -> P1(U/S)' },
         { date: '2026-11-20', aircraftType: 'A350 FFS-D', registration: 'HKCAD-SIM4', picName: 'TRE R.Tse', copilotName: 'SELF', isSim: true, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'VHHH', onUtc: '05:00', dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0, instTime: '04:00', simTime: '04:00', remarks: 'LPC / OPC Sim Check (P/UT)' }
       ];
@@ -1273,16 +1297,43 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       r.readAsText(f);
     }
 
+    // ------------------------------------------------------------------
+    // HKCAD PDF export (A4 landscape)
+    //  - Flights sorted chronologically by Date (YYYY-MM-DD).
+    //  - Max 18 flight rows per page.
+    //  - A year change (e.g. 2025 -> 2026) immediately closes the current
+    //    page (page totals + carried forward + signature) and the new year
+    //    starts on a fresh page.
+    //  - Layout per page: Brought Forward (top) -> up to 18 flight rows ->
+    //    Page Total -> Total Carried Forward -> signature block.
+    // ------------------------------------------------------------------
+    function paginateEntriesForPDF(sortedEntries) {
+      const pages = [];
+      let cur = [];
+      sortedEntries.forEach(e => {
+        const yr = String(e.date || '').slice(0, 4);
+        if (cur.length > 0) {
+          const prevYr = String(cur[cur.length - 1].date || '').slice(0, 4);
+          if (cur.length >= PDF_ROWS_PER_PAGE || yr !== prevYr) { pages.push(cur); cur = []; }
+        }
+        cur.push(e);
+      });
+      if (cur.length > 0 || pages.length === 0) pages.push(cur);
+      return pages;
+    }
+
     function exportHKCADPDF() {
       if (!window.jspdf || !window.jspdf.jsPDF) return alert('PDF library unavailable offline without cache.');
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      const sorted = getSortedEntries(), totalPages = Math.max(1, Math.ceil(sorted.length / ROWS_PER_PAGE));
+      const sorted = getSortedEntries();
+      const pages = paginateEntriesForPDF(sorted), totalPages = pages.length;
       let running = { ...settings.opening };
 
       for (let p = 0; p < totalPages; p++) {
         if (p > 0) doc.addPage('a4', 'landscape');
-        const pageRows = sorted.slice(p * ROWS_PER_PAGE, (p + 1) * ROWS_PER_PAGE);
+        const pageRows = pages[p];
+        const pageYear = pageRows.length ? String(pageRows[0].date || '').slice(0, 4) : '';
         const pt = createZeroTotals(); pageRows.forEach(e => addEntryToTotals(pt, e));
         const bf = { ...running }, cf = { ...bf }; addTotals(cf, pt); running = { ...cf };
 
@@ -1290,10 +1341,21 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
         doc.text('HONG KONG CIVIL AVIATION DEPARTMENT (CAD 407) — PERSONAL FLYING LOG BOOK', 8, 10.5);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(60, 60, 60);
         doc.text(`Holder: ${settings.pilotName || '____________________________'}   License No.: ${settings.licenseNo || '__________________'}`, 8, 15.5);
-        doc.setFont('helvetica', 'bold'); doc.text(`Page ${p + 1} of ${totalPages}`, 289, 15.5, { align: 'right' });
+        doc.setFont('helvetica', 'bold'); doc.text(`${pageYear ? 'Year ' + pageYear + '   |   ' : ''}Page ${p + 1} of ${totalPages}`, 289, 15.5, { align: 'right' });
+
+        const sRow = (lbl, t, fill, bold = true) => [
+          { content: lbl, colSpan: 10, styles: { halign: 'right', fontStyle: bold ? 'bold' : 'normal', fillColor: fill } },
+          { content: formatDec(t.block), styles: { fontStyle: 'bold', fillColor: fill } },
+          ...[t.dayP1,t.dayP1US,t.dayP2,t.dayP2X,t.dayPUT,t.nightP1,t.nightP1US,t.nightP2,t.nightP2X,t.nightPUT,t.inst,t.sim].map(v => ({ content: formatDec(v), styles: { fontStyle: bold ? 'bold' : 'normal', fillColor: fill } })),
+          ...[t.dayTO,t.dayLdg,t.nightTO,t.nightLdg].map(v => ({ content: String(v), styles: { fontStyle: bold ? 'bold' : 'normal', fillColor: fill } })),
+          { content: '', styles: { fillColor: fill } }
+        ];
 
         const body = [];
-        for (let r = 0; r < ROWS_PER_PAGE; r++) {
+        // Brought Forward at the TOP of the page
+        body.push(sRow('BROUGHT FORWARD', bf, [248, 250, 252], false));
+        // Exactly PDF_ROWS_PER_PAGE flight rows (blank rows pad short pages)
+        for (let r = 0; r < PDF_ROWS_PER_PAGE; r++) {
           const e = pageRows[r];
           body.push(e ? [
             e.date, e.aircraftType, e.registration, e.picName, e.copilotName || '', e.isSim ? `SIM\n(${e.capacity})` : e.capacity,
@@ -1305,30 +1367,24 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
             e.remarks || ''
           ] : new Array(28).fill(''));
         }
-        const sRow = (lbl, t, fill, bold = true) => [
-          { content: lbl, colSpan: 10, styles: { halign: 'right', fontStyle: bold ? 'bold' : 'normal', fillColor: fill } },
-          { content: formatDec(t.block), styles: { fontStyle: 'bold', fillColor: fill } },
-          ...[t.dayP1,t.dayP1US,t.dayP2,t.dayP2X,t.dayPUT,t.nightP1,t.nightP1US,t.nightP2,t.nightP2X,t.nightPUT,t.inst,t.sim].map(v => ({ content: formatDec(v), styles: { fontStyle: bold ? 'bold' : 'normal', fillColor: fill } })),
-          ...[t.dayTO,t.dayLdg,t.nightTO,t.nightLdg].map(v => ({ content: String(v), styles: { fontStyle: bold ? 'bold' : 'normal', fillColor: fill } })),
-          { content: '', styles: { fillColor: fill } }
-        ];
-        body.push(sRow('TOTALS THIS PAGE', pt, [241, 245, 249], true));
-        body.push(sRow('BROUGHT FORWARD', bf, [248, 250, 252], false));
-        body.push(sRow('CARRIED FORWARD / GRAND TOTAL', cf, [226, 232, 240], true));
+        // Page Total + Total Carried Forward below the flight rows
+        body.push(sRow('PAGE TOTAL', pt, [241, 245, 249], true));
+        body.push(sRow('TOTAL CARRIED FORWARD', cf, [226, 232, 240], true));
 
         doc.autoTable({
-          startY: 18, margin: { left: 7.5, right: 7.5, top: 18, bottom: 20 }, tableWidth: 281, theme: 'grid',
-          styles: { font: 'helvetica', fontSize: 5.9, cellPadding: { top: 1.1, right: 0.7, bottom: 1.1, left: 0.7 }, lineColor: [148, 163, 184], lineWidth: 0.18, textColor: [15, 23, 42], halign: 'center', valign: 'middle', minCellHeight: 6.8 },
+          startY: 18, margin: { left: 7.5, right: 7.5, top: 18, bottom: 12 }, tableWidth: 281, theme: 'grid',
+          styles: { font: 'helvetica', fontSize: 5.9, cellPadding: { top: 1.0, right: 0.7, bottom: 1.0, left: 0.7 }, lineColor: [148, 163, 184], lineWidth: 0.18, textColor: [15, 23, 42], halign: 'center', valign: 'middle', minCellHeight: 6.2 },
           headStyles: { fillColor: [11, 30, 59], textColor: [255, 255, 255], fontSize: 5.5, fontStyle: 'bold', halign: 'center', valign: 'middle', cellPadding: 0.9 },
           head: [
             [{ content: 'DATE', rowSpan: 2 }, { content: 'AIRCRAFT', colSpan: 2 }, { content: 'CREW', colSpan: 2 }, { content: 'CAP.', rowSpan: 2 }, { content: 'DEPARTURE', colSpan: 2 }, { content: 'ARRIVAL', colSpan: 2 }, { content: 'CRED.\nHRS', rowSpan: 2 }, { content: 'DAY FLYING', colSpan: 5 }, { content: 'NIGHT FLYING', colSpan: 5 }, { content: 'INST.', rowSpan: 2 }, { content: 'SIM.', rowSpan: 2 }, { content: 'TAKEOFFS & LDG', colSpan: 4 }, { content: 'REMARKS', rowSpan: 2 }],
             ['TYPE', 'REG.', 'PIC', 'CO-PILOT / STU', 'ICAO', 'OFF', 'ICAO', 'ON', 'P1', 'P1(U/S)', 'P2', 'P2X', 'P/UT', 'P1', 'P1(U/S)', 'P2', 'P2X', 'P/UT', 'D TO', 'D LD', 'N TO', 'N LD']
           ],
           body,
-          columnStyles: { 0:{cellWidth:14.5,halign:'left'}, 1:{cellWidth:10.5,halign:'left'}, 2:{cellWidth:10.5,halign:'left'}, 3:{cellWidth:16.5,halign:'left'}, 4:{cellWidth:16.5,halign:'left'}, 5:{cellWidth:9.5}, 6:{cellWidth:8.5}, 7:{cellWidth:8.5}, 8:{cellWidth:8.5}, 9:{cellWidth:8.5}, 10:{cellWidth:10,fontStyle:'bold'}, 11:{cellWidth:9}, 12:{cellWidth:9.5}, 13:{cellWidth:8.5}, 14:{cellWidth:8.5}, 15:{cellWidth:8.5}, 16:{cellWidth:9}, 17:{cellWidth:9.5}, 18:{cellWidth:8.5}, 19:{cellWidth:8.5}, 20:{cellWidth:8.5}, 21:{cellWidth:8.5}, 22:{cellWidth:8.5}, 23:{cellWidth:6.5}, 24:{cellWidth:6.5}, 25:{cellWidth:6.5}, 26:{cellWidth:6.5}, 27:{cellWidth:28,halign:'left'} }
+          columnStyles: { 0:{cellWidth:14.5,halign:'left'}, 1:{cellWidth:10.5,halign:'left',overflow:'ellipsize'}, 2:{cellWidth:10.5,halign:'left',overflow:'ellipsize'}, 3:{cellWidth:16.5,halign:'left',overflow:'ellipsize'}, 4:{cellWidth:16.5,halign:'left',overflow:'ellipsize'}, 5:{cellWidth:9.5}, 6:{cellWidth:8.5}, 7:{cellWidth:8.5}, 8:{cellWidth:8.5}, 9:{cellWidth:8.5}, 10:{cellWidth:10,fontStyle:'bold'}, 11:{cellWidth:9}, 12:{cellWidth:9.5}, 13:{cellWidth:8.5}, 14:{cellWidth:8.5}, 15:{cellWidth:8.5}, 16:{cellWidth:9}, 17:{cellWidth:9.5}, 18:{cellWidth:8.5}, 19:{cellWidth:8.5}, 20:{cellWidth:8.5}, 21:{cellWidth:8.5}, 22:{cellWidth:8.5}, 23:{cellWidth:6.5}, 24:{cellWidth:6.5}, 25:{cellWidth:6.5}, 26:{cellWidth:6.5}, 27:{cellWidth:28,halign:'left',overflow:'ellipsize'} }
         });
 
-        const cy = 197;
+        // Signature block below Total Carried Forward
+        const cy = 194;
         doc.setDrawColor(100, 116, 139); doc.setLineWidth(0.25); doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); doc.setTextColor(30, 41, 59);
         doc.text('I certify that the entries in this logbook are true and accurate.', 8, cy);
         doc.setFont('helvetica', 'normal'); doc.text('Pilot Signature:', 135, cy); doc.line(157, cy + 0.5, 232, cy + 0.5);
