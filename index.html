@@ -146,7 +146,7 @@
         <button id="tab-btn-ai" onclick="switchMainTab('ai')" class="min-h-[42px] px-4 rounded-xl text-sm font-semibold flex items-center gap-2 transition text-slate-300 hover:text-white hover:bg-slate-800">
           <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           <span>AI Smart Import</span>
-          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">Gemini</span>
+          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">Gemini 3.5</span>
         </button>
       </div>
     </div>
@@ -225,7 +225,7 @@
         </div>
       </div>
 
-      <!-- Page Controls (Matches CAD 407 14-row pages) -->
+      <!-- Page Controls -->
       <div class="flex items-center justify-between sm:justify-end gap-2">
         <span id="page-info-label" class="text-xs font-medium text-slate-500 dark:text-slate-400">Page 1 of 1</span>
         <div class="flex items-center gap-1">
@@ -312,7 +312,7 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- TAB 2: AI SMART IMPORT (GEMINI 2.5 FLASH VISION & TEXT PARSER)          -->
+  <!-- TAB 2: AI SMART IMPORT (GEMINI INTERACTIONS API + 3.5 FLASH LITE)       -->
   <!-- ======================================================================= -->
   <main id="tab-ai" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 safe-bottom">
 
@@ -325,7 +325,7 @@
           </div>
           <div>
             <h2 class="text-sm sm:text-base font-bold">Google Gemini API Key</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Stored securely in your browser's localStorage only. Uses <code class="font-mono text-[11px]">gemini-2.5-flash</code>.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Stored securely in your browser's localStorage only. Uses Interactions API (<code class="font-mono text-[11px]">gemini-3.5-flash-lite</code>).</p>
           </div>
         </div>
         <span id="gemini-key-status" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">No Key Saved</span>
@@ -416,7 +416,7 @@
       <button id="ai-parse-btn" type="button" onclick="parseWithGemini()" class="min-h-[48px] px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition disabled:opacity-50">
         <svg id="ai-parse-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         <svg id="ai-parse-spinner" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
-        <span id="ai-parse-btn-text">Extract Flights with Gemini 2.5 Flash</span>
+        <span id="ai-parse-btn-text">Extract Flights with Gemini 3.5 Flash-Lite</span>
       </button>
     </section>
 
@@ -1558,7 +1558,7 @@
     }
 
     // =========================================================================
-    // 8. AI Smart Import: API Key, Dual Input & Gemini 2.5 Flash Integration
+    // 8. AI Smart Import: API Key, Dual Input & Gemini Interactions API
     // =========================================================================
     function getStoredGeminiKey() {
       return (localStorage.getItem(STORAGE_KEY_GEMINI) || '').trim();
@@ -1608,7 +1608,6 @@
       }
     }
 
-    // Image Upload, Drag-Drop & Clipboard Paste
     function handleAIImageSelect(event) {
       const file = event.target.files[0];
       event.target.value = '';
@@ -1624,7 +1623,6 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          // Optimize large iPhone/iPad Pro screenshots (>2048px) for fast API upload while keeping OCR crisp
           const maxDim = 2048;
           let w = img.width;
           let h = img.height;
@@ -1687,7 +1685,6 @@
       }
     }
 
-    // Global paste listener when AI Smart Import tab is active
     window.addEventListener('paste', function(e) {
       if (activeTab !== 'ai') return;
       const items = e.clipboardData && e.clipboardData.items;
@@ -1705,7 +1702,6 @@
       }
     });
 
-    // Drag & Drop support on drop zone
     (function setupDropZone() {
       const dz = document.getElementById('ai-drop-zone');
       ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
@@ -1722,7 +1718,6 @@
       });
     })();
 
-    // Text / CSV File Upload
     function handleAITextFileSelect(event) {
       const file = event.target.files[0];
       event.target.value = '';
@@ -1756,9 +1751,58 @@
       box.textContent = msg;
     }
 
-    // Call Google Gemini 2.5 Flash REST API
+    // Structured JSON Schema for HKCAD CAD 407 Interactions API response_format
+    const CAD407_INTERACTIONS_SCHEMA = {
+      type: 'object',
+      properties: {
+        flights: {
+          type: 'array',
+          description: 'List of extracted HKCAD CAD 407 flights or simulator sessions.',
+          items: {
+            type: 'object',
+            properties: {
+              date: { type: 'string', description: 'UTC departure date in YYYY-MM-DD format' },
+              aircraftType: { type: 'string', description: 'Aircraft type in uppercase, e.g. A350-900, B777-300ER' },
+              registration: { type: 'string', description: 'Aircraft registration in uppercase, e.g. B-LRA' },
+              picName: { type: 'string', description: 'Captain/PIC name, or SELF if user is PIC' },
+              copilotName: { type: 'string', description: 'Co-Pilot/FO/SO/Student name, or SELF' },
+              capacity: { type: 'string', enum: ['P1', 'P1 U/S', 'P2', 'P2X', 'P U/T'] },
+              isSim: { type: 'boolean', description: 'True only for FTD/FFS simulator sessions' },
+              depIcao: { type: 'string', description: '4-letter uppercase departure ICAO code' },
+              offUtc: { type: 'string', description: '24-hour UTC Off-Blocks time in HH:MM' },
+              arrIcao: { type: 'string', description: '4-letter uppercase arrival ICAO code' },
+              onUtc: { type: 'string', description: '24-hour UTC On-Blocks time in HH:MM' },
+              dayP1: { type: 'string', description: 'Day P1 duration in HH:MM' },
+              dayP2: { type: 'string', description: 'Day P2 duration in HH:MM' },
+              dayP2X: { type: 'string', description: 'Day P2X duration in HH:MM' },
+              dayDual: { type: 'string', description: 'Day Dual duration in HH:MM' },
+              nightP1: { type: 'string', description: 'Night P1 duration in HH:MM' },
+              nightP2: { type: 'string', description: 'Night P2 duration in HH:MM' },
+              nightP2X: { type: 'string', description: 'Night P2X duration in HH:MM' },
+              nightDual: { type: 'string', description: 'Night Dual duration in HH:MM' },
+              instTime: { type: 'string', description: 'Instrument flying duration in HH:MM' },
+              simTime: { type: 'string', description: 'Simulator duration in HH:MM' },
+              dayTO: { type: 'integer', description: 'Count of day takeoffs' },
+              dayLdg: { type: 'integer', description: 'Count of day landings' },
+              nightTO: { type: 'integer', description: 'Count of night takeoffs' },
+              nightLdg: { type: 'integer', description: 'Count of night landings' },
+              remarks: { type: 'string', description: 'Flight number, approaches, or remarks' }
+            },
+            required: [
+              'date', 'aircraftType', 'registration', 'picName', 'copilotName',
+              'capacity', 'isSim', 'depIcao', 'offUtc', 'arrIcao', 'onUtc',
+              'dayP1', 'dayP2', 'dayP2X', 'dayDual',
+              'nightP1', 'nightP2', 'nightP2X', 'nightDual',
+              'instTime', 'simTime', 'dayTO', 'dayLdg', 'nightTO', 'nightLdg', 'remarks'
+            ]
+          }
+        }
+      },
+      required: ['flights']
+    };
+
+    // Call Google Gemini Interactions API (gemini-3.5-flash-lite)
     async function parseWithGemini() {
-      // Auto-save key if typed but Save wasn't clicked yet
       const typedKey = document.getElementById('gemini-api-key-input').value.trim();
       if (typedKey && typedKey !== getStoredGeminiKey()) {
         localStorage.setItem(STORAGE_KEY_GEMINI, typedKey);
@@ -1785,95 +1829,82 @@
       btn.disabled = true;
       icon.classList.add('hidden');
       spinner.classList.remove('hidden');
-      btnText.textContent = 'Analyzing with Gemini 2.5 Flash...';
-      setAIStatus('info', 'Sending data to Gemini 2.5 Flash for HKCAD CAD 407 extraction...');
+      btnText.textContent = 'Analyzing with Gemini 3.5 Flash-Lite...';
+      setAIStatus('info', 'Sending data to Gemini Interactions API (gemini-3.5-flash-lite)...');
 
       const systemPrompt = `You are an expert Hong Kong Civil Aviation Department (HKCAD CAD 407) pilot logbook parser.
-Extract every flight or simulator session from the provided image and/or text and return ONLY a valid JSON array (no markdown fences, no commentary, no wrapper object).
-
-Each object in the JSON array MUST contain these exact keys:
-{
-  "date": "YYYY-MM-DD (UTC date of departure)",
-  "aircraftType": "string (uppercase, e.g. A350-900, B777-300ER, A320)",
-  "registration": "string (uppercase, e.g. B-LRA, or SIM if simulator)",
-  "picName": "string (Captain/PIC name, or SELF if user is PIC)",
-  "copilotName": "string (Co-Pilot/FO/SO/Student name, or SELF if user is Co-Pilot)",
-  "capacity": "exactly one of: P1, P1 U/S, P2, P2X, P U/T",
-  "isSim": boolean (true ONLY for FTD/FFS simulator sessions, false for aircraft flights),
-  "depIcao": "string (4-letter uppercase ICAO code, convert IATA 3-letter codes like HKG->VHHH, NRT->RJAA, HND->RJTT, LHR->EGLL, SIN->WSSS, TPE->RCTP, PVG->ZSPD, LAX->KLAX)",
-  "offUtc": "HH:MM (24-hour UTC Off-Blocks time)",
-  "arrIcao": "string (4-letter uppercase ICAO code)",
-  "onUtc": "HH:MM (24-hour UTC On-Blocks time)",
-  "dayP1": "HH:MM",
-  "dayP2": "HH:MM",
-  "dayP2X": "HH:MM",
-  "dayDual": "HH:MM",
-  "nightP1": "HH:MM",
-  "nightP2": "HH:MM",
-  "nightP2X": "HH:MM",
-  "nightDual": "HH:MM",
-  "instTime": "HH:MM",
-  "simTime": "HH:MM",
-  "dayTO": integer,
-  "dayLdg": integer,
-  "nightTO": integer,
-  "nightLdg": integer,
-  "remarks": "string (approaches, flight number, P1 U/S notes, etc.)"
-}
+Extract every flight or simulator session from the provided image and/or text and return a JSON object matching the schema with a "flights" array.
 
 STRICT HKCAD CAD 407 RULES:
-1. Convert all local/LCL/HKT/JST times to UTC (HH:MM) if timezone offsets or local markers are indicated, and adjust the UTC departure date if converting crosses midnight!
-2. Calculate total block time from offUtc to onUtc (handling midnight UTC rollovers when onUtc < offUtc).
-3. Separate Day vs. Night hours accurately if explicitly stated or clearly derivable; otherwise allocate block time to Day or Night based on UTC time and route.
-4. Capacity column mapping:
+1. Convert any local/LCL/HKT/JST times to UTC (HH:MM) if timezone offsets or local markers are indicated, and adjust the UTC departure date (YYYY-MM-DD) if converting crosses midnight!
+2. Convert 3-letter IATA airport codes to 4-letter ICAO codes (e.g., HKG->VHHH, NRT->RJAA, HND->RJTT, LHR->EGLL, SIN->WSSS, TPE->RCTP, PVG->ZSPD, LAX->KLAX).
+3. Calculate total block time from offUtc to onUtc (handling midnight UTC rollovers when onUtc < offUtc).
+4. Separate Day vs. Night hours accurately if explicitly stated or clearly derivable; otherwise allocate block time to Day or Night based on UTC time and route.
+5. Capacity column mapping:
    - P1 and P1 U/S log hours in dayP1 / nightP1.
    - P2 logs hours in dayP2 / nightP2.
    - P2X (cruise relief) logs hours in dayP2X / nightP2X.
    - P U/T (under training) logs hours in dayDual / nightDual.
-5. For aircraft flights (isSim: false), the sum of dayP1+dayP2+dayP2X+dayDual+nightP1+nightP2+nightP2X+nightDual MUST strictly equal the block time from offUtc to onUtc, and simTime must be "00:00".
-6. For simulator sessions (isSim: true), all 8 Day/Night flying fields MUST be "00:00" and simTime holds the session duration.
-7. Default unknown numeric/duration fields to "00:00" or 0, and return [] if no flights are found.`;
+6. For aircraft flights (isSim: false), the sum of dayP1+dayP2+dayP2X+dayDual+nightP1+nightP2+nightP2X+nightDual MUST strictly equal the block time from offUtc to onUtc, and simTime must be "00:00".
+7. For simulator sessions (isSim: true), all 8 Day/Night flying fields MUST be "00:00" and simTime holds the session duration.
+8. Map PIC and Co-Pilot/Student names cleanly. Default unknown durations to "00:00" and counts to 0.`;
 
-      const userParts = [];
-      let userInstruction = 'Extract all flights/simulator sessions into the CAD 407 JSON array.';
+      let userInstruction = 'Extract all flights/simulator sessions into the CAD 407 JSON schema.';
       if (hint) userInstruction += `\nPilot/Context Hint: ${hint}`;
       if (rawText) userInstruction += `\n\nRaw Text / CSV Data:\n${rawText}`;
-      userParts.push({ text: userInstruction });
+
+      const inputParts = [
+        { type: 'text', text: userInstruction }
+      ];
 
       if (aiImageBase64 && aiImageMime) {
-        userParts.push({
-          inline_data: {
-            mime_type: aiImageMime,
-            data: aiImageBase64
-          }
+        inputParts.push({
+          type: 'image',
+          data: aiImageBase64,
+          mime_type: aiImageMime
         });
       }
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+            'Api-Revision': '2026-05-20'
+          },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: userParts }],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: 'application/json'
+            model: 'gemini-3.5-flash-lite',
+            system_instruction: systemPrompt,
+            input: inputParts,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: CAD407_INTERACTIONS_SCHEMA
+            },
+            generation_config: {
+              max_output_tokens: 8192
             }
           })
         });
 
         const data = await res.json();
         if (!res.ok) {
-          const errMsg = data?.error?.message || `HTTP ${res.status} error from Gemini API.`;
+          const errMsg = data?.error?.message || data?.message || `HTTP ${res.status} error from Gemini Interactions API.`;
           throw new Error(errMsg);
         }
 
-        const rawModelText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        // Extract returned text from response steps where type === 'model_output', reading content[0].text
+        const modelSteps = Array.isArray(data?.steps)
+          ? data.steps.filter(step => step && step.type === 'model_output')
+          : [];
+        const targetStep = modelSteps[modelSteps.length - 1];
+        const rawModelText = targetStep?.content?.[0]?.text || '';
+
         if (!rawModelText) {
-          throw new Error('Gemini returned an empty response. Try clearer text or image.');
+          throw new Error('Gemini returned no model_output step text. Try clearer text or image.');
         }
 
         const parsedArray = parseGeminiJSONArray(rawModelText);
@@ -1884,15 +1915,15 @@ STRICT HKCAD CAD 407 RULES:
 
         aiPreviewRows = parsedArray.map((item, idx) => normalizeAIParsedItem(item, idx));
         renderAIPreviewTable();
-        setAIStatus('success', `Extracted ${aiPreviewRows.length} ${aiPreviewRows.length === 1 ? 'flight' : 'flights'}. Review and edit below before saving.`);
+        setAIStatus('success', `Extracted ${aiPreviewRows.length} ${aiPreviewRows.length === 1 ? 'flight' : 'flights'} via Gemini 3.5 Flash-Lite. Review and edit below before saving.`);
       } catch (err) {
-        console.error('Gemini parse error:', err);
+        console.error('Gemini Interactions API parse error:', err);
         setAIStatus('error', `Gemini API Error: ${err.message}`);
       } finally {
         btn.disabled = false;
         icon.classList.remove('hidden');
         spinner.classList.add('hidden');
-        btnText.textContent = 'Extract Flights with Gemini 2.5 Flash';
+        btnText.textContent = 'Extract Flights with Gemini 3.5 Flash-Lite';
       }
     }
 
@@ -1950,7 +1981,6 @@ STRICT HKCAD CAD 407 RULES:
         remarks: String(item.remarks || '').trim()
       };
 
-      // If AI left Day+Night empty on an aircraft flight with valid block time, auto-allocate to capacity
       if (!row.isSim && row.blockMins > 0 && sumDayNight(row) === 0) {
         const suf = getCapacityColumnSuffix(row.capacity);
         const key = 'day' + suf.charAt(0).toUpperCase() + suf.slice(1);
@@ -2063,7 +2093,6 @@ STRICT HKCAD CAD 407 RULES:
       renderAIPreviewTable();
     }
 
-    // Automatically shift Day/Night hours when pilot changes P1 vs P1 U/S vs P2 in review table
     function changePreviewCapacity(idx, newCap) {
       const r = aiPreviewRows[idx];
       const oldCap = r.capacity;
