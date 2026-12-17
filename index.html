@@ -36,20 +36,24 @@
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">HKCAD CAD 407 Logbook</h1>
             <span id="offline-badge" class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Offline Ready</span>
+            <span id="storage-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30" title="IndexedDB + localStorage mirror">Storage: Initializing...</span>
           </div>
-          <p id="pilot-subtitle" class="text-xs text-slate-300 truncate max-w-[240px] sm:max-w-md">Personal Flying Log Book • Decimal Hours</p>
+          <p id="pilot-subtitle" class="text-xs text-slate-300 truncate max-w-[260px] sm:max-w-lg">Personal Flying Log Book • Decimal Hours</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <button onclick="openEntryModal()" class="min-h-[44px] px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow">+ Log Flight</button>
         <button onclick="exportHKCADPDF()" class="min-h-[44px] px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm shadow">Export HKCAD PDF</button>
-        <button onclick="exportJSONBackup()" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-600">Export JSON Backup</button>
+        <button onclick="exportJSONBackup()" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shadow flex items-center gap-1.5" title="Save JSON Backup to iCloud Drive / Files">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Export JSON Backup</span>
+        </button>
         <label class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-600 flex items-center cursor-pointer">
-          <span>Import JSON Backup</span>
+          <span>Import JSON</span>
           <input type="file" id="json-import-input" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
         </label>
         <button onclick="openSettingsModal()" class="min-h-[44px] min-w-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-600" title="Pilot Profile & Opening Totals">⚙</button>
@@ -163,7 +167,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-bold">Google Gemini API Key</h2>
-          <p class="text-xs text-slate-500">Saved locally only. Auto-applies HKCAD TO/Ldg capacity (P1 U/S vs P2), Regional Credit, HK UTC Day/Night overlap &amp; 0.1 hr table.</p>
+          <p class="text-xs text-slate-500">Saved permanently in IndexedDB &amp; localStorage mirror. Auto-applies HKCAD TO/Ldg capacity, Regional Credit, HK Day/Night &amp; 0.1 hr table.</p>
         </div>
         <span id="gemini-key-status" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600">No Key Saved</span>
       </div>
@@ -440,18 +444,195 @@
       } catch (e) {}
     })();
 
-    const STORAGE_KEY_ENTRIES = 'hkcad_cad407_entries_v1';
-    const STORAGE_KEY_SETTINGS = 'hkcad_cad407_settings_v1';
-    const STORAGE_KEY_GEMINI = 'hkcad_cad407_gemini_key_v1';
+    // =========================================================================
+    // Permanent Storage: IndexedDB ('HKCAD_Logbook_DB' -> 'flights' & 'meta')
+    // + Synchronous localStorage Mirror ('hkcad_logbook_v1') + Legacy Migration
+    // =========================================================================
+    const IDB_NAME = 'HKCAD_Logbook_DB';
+    const IDB_VERSION = 2;
+    const IDB_STORE_FLIGHTS = 'flights';
+    const IDB_STORE_META = 'meta';
+    const LS_MIRROR_KEY = 'hkcad_logbook_v1';
+    const LEGACY_ENTRIES_KEY = 'hkcad_cad407_entries_v1';
+    const LEGACY_SETTINGS_KEY = 'hkcad_cad407_settings_v1';
+    const LEGACY_GEMINI_KEY = 'hkcad_cad407_gemini_key_v1';
     const ROWS_PER_PAGE = 14;
 
+    let idbHandle = null;
+    let isStoragePersistent = false;
+    let geminiApiKey = '';
     let entries = [];
-    let settings = { schemaVersion: 3, pilotName: '', licenseNo: '', darkMode: false, viewMode: window.innerWidth < 768 ? 'cards' : 'table', opening: createZeroTotals() };
+    let settings = { schemaVersion: 4, pilotName: '', licenseNo: '', darkMode: false, viewMode: window.innerWidth < 768 ? 'cards' : 'table', opening: createZeroTotals() };
     let currentPage = 1, activeTab = 'logbook', aiImageBase64 = null, aiImageMime = null, aiPreviewRows = [];
 
     function createZeroTotals() {
       return { block: 0, dayP1: 0, dayP1US: 0, dayP2: 0, dayP2X: 0, dayPUT: 0, nightP1: 0, nightP1US: 0, nightP2: 0, nightP2X: 0, nightPUT: 0, inst: 0, sim: 0, dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0 };
     }
+
+    function openLogbookDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE_FLIGHTS)) db.createObjectStore(IDB_STORE_FLIGHTS, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(IDB_STORE_META)) db.createObjectStore(IDB_STORE_META, { keyPath: 'key' });
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    function idbGetAll(db, storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbWriteFlights(db, list) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE_FLIGHTS, 'readwrite');
+        const st = tx.objectStore(IDB_STORE_FLIGHTS);
+        st.clear();
+        list.forEach(item => st.put(item));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function idbWriteMeta(db, records) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE_META, 'readwrite');
+        const st = tx.objectStore(IDB_STORE_META);
+        records.forEach(r => st.put(r));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function mirrorToLocalStorage(updatedAt = Date.now()) {
+      try {
+        localStorage.setItem(LS_MIRROR_KEY, JSON.stringify({
+          schemaVersion: 4,
+          updatedAt,
+          entries,
+          settings,
+          geminiApiKey
+        }));
+      } catch (err) {
+        console.warn('localStorage mirror write failed:', err);
+      }
+      updateStorageStatusBadge();
+    }
+
+    function persistAllState(saveFlights = true, saveMeta = true) {
+      const now = Date.now();
+      mirrorToLocalStorage(now);
+      if (idbHandle) {
+        if (saveFlights) idbWriteFlights(idbHandle, entries).catch(e => console.warn('IDB flights write error:', e));
+        if (saveMeta) idbWriteMeta(idbHandle, [
+          { key: 'settings', value: settings, updatedAt: now },
+          { key: 'geminiApiKey', value: geminiApiKey, updatedAt: now },
+          { key: 'updatedAt', value: now }
+        ]).catch(e => console.warn('IDB meta write error:', e));
+      }
+      updatePilotSubtitle();
+      updateStorageStatusBadge();
+    }
+
+    function updateStorageStatusBadge() {
+      const badge = document.getElementById('storage-status-badge');
+      if (!badge) return;
+      const modeLabel = idbHandle ? (isStoragePersistent ? 'Persistent IDB + Mirror' : 'IDB + Mirror') : 'localStorage';
+      badge.textContent = `✓ ${entries.length} ${entries.length === 1 ? 'flight' : 'flights'} saved (${modeLabel})`;
+      badge.title = `IndexedDB '${IDB_NAME}' ('${IDB_STORE_FLIGHTS}') + localStorage '${LS_MIRROR_KEY}'${isStoragePersistent ? ' • iPadOS Persistent Storage Granted' : ''}`;
+    }
+
+    async function initStorageAndBoot() {
+      // 1. Request persistent storage on iPadOS/Safari
+      if (navigator.storage && navigator.storage.persist) {
+        try {
+          isStoragePersistent = await navigator.storage.persist();
+        } catch (e) {
+          try { isStoragePersistent = await navigator.storage.persisted(); } catch (_) {}
+        }
+      }
+
+      // 2. Read localStorage mirror & any older legacy keys
+      let lsMirror = null;
+      try { const raw = localStorage.getItem(LS_MIRROR_KEY); if (raw) lsMirror = JSON.parse(raw); } catch (e) {}
+
+      let legacyEntries = [];
+      try { const re = localStorage.getItem(LEGACY_ENTRIES_KEY); if (re) { const p = JSON.parse(re); if (Array.isArray(p)) legacyEntries = p; } } catch (e) {}
+
+      let legacySettings = null;
+      try { const rs = localStorage.getItem(LEGACY_SETTINGS_KEY); if (rs) legacySettings = JSON.parse(rs); } catch (e) {}
+
+      let legacyKey = '';
+      try { legacyKey = (localStorage.getItem(LEGACY_GEMINI_KEY) || '').replace(/[^\x20-\x7E]/g, '').trim(); } catch (e) {}
+
+      // 3. Open IndexedDB and read stored flights + meta
+      let idbFlights = [], idbMetaMap = {};
+      try {
+        idbHandle = await openLogbookDB();
+        idbFlights = await idbGetAll(idbHandle, IDB_STORE_FLIGHTS);
+        const metaRows = await idbGetAll(idbHandle, IDB_STORE_META);
+        metaRows.forEach(r => { idbMetaMap[r.key] = r.value; });
+      } catch (e) {
+        console.warn('IndexedDB init failed, falling back to localStorage:', e);
+        idbHandle = null;
+      }
+
+      // 4. Reconcile primary IDB, localStorage mirror, and older keys without losing flights
+      const idbUpdated = Number(idbMetaMap.updatedAt || 0);
+      const lsUpdated = Number(lsMirror?.updatedAt || 0);
+      const lsEntries = Array.isArray(lsMirror?.entries) ? lsMirror.entries : [];
+
+      if (idbFlights.length > 0 && !(lsUpdated > idbUpdated && lsEntries.length > idbFlights.length)) {
+        entries = idbFlights.map(migrateEntry);
+      } else if (lsEntries.length > 0) {
+        entries = lsEntries.map(migrateEntry);
+      } else if (legacyEntries.length > 0) {
+        entries = legacyEntries.map(migrateEntry);
+      }
+
+      // Merge any unmigrated legacy entries if not already present by id
+      if (legacyEntries.length > 0) {
+        const seenIds = new Set(entries.map(x => x.id));
+        legacyEntries.forEach(le => {
+          if (le && le.id && !seenIds.has(le.id)) {
+            entries.push(migrateEntry(le));
+            seenIds.add(le.id);
+          }
+        });
+      }
+
+      // Restore settings (IDB meta -> hkcad_logbook_v1 -> legacy key)
+      const chosenSettings = idbMetaMap.settings || lsMirror?.settings || legacySettings;
+      if (chosenSettings) {
+        settings = {
+          ...settings,
+          ...chosenSettings,
+          schemaVersion: 4,
+          opening: migrateOpening(chosenSettings.opening, chosenSettings.schemaVersion)
+        };
+      }
+
+      // Restore Gemini API key (IDB meta -> hkcad_logbook_v1 -> legacy key)
+      geminiApiKey = (idbMetaMap.geminiApiKey || lsMirror?.geminiApiKey || legacyKey || '').replace(/[^\x20-\x7E]/g, '').trim();
+
+      // 5. Commit unified migrated state back to both IndexedDB & hkcad_logbook_v1
+      persistAllState(true, true);
+      applyTheme();
+      updatePilotSubtitle();
+      loadGeminiKeyUI();
+      updateStorageStatusBadge();
+      renderLogbook();
+    }
+
     function round1(v) { return Math.round((Number(v) || 0) * 10) / 10; }
     function minutesToHKCADDecimal(mins) {
       const m = Math.max(0, Math.round(mins || 0));
@@ -493,17 +674,6 @@
       r.block = sumDayNightDec(r); return r;
     }
 
-    function loadState() {
-      try {
-        const re = localStorage.getItem(STORAGE_KEY_ENTRIES);
-        if (re) { const p = JSON.parse(re); if (Array.isArray(p)) entries = p.map(migrateEntry); }
-        const rs = localStorage.getItem(STORAGE_KEY_SETTINGS);
-        if (rs) { const ps = JSON.parse(rs); settings = { ...settings, ...ps, schemaVersion: 3, opening: migrateOpening(ps.opening, ps.schemaVersion) }; }
-      } catch (e) {}
-      applyTheme(); updatePilotSubtitle(); loadGeminiKeyUI();
-    }
-    function persistEntries() { localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries)); }
-    function persistSettings() { settings.schemaVersion = 3; localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); updatePilotSubtitle(); }
     function updatePilotSubtitle() {
       const p = [];
       if (settings.pilotName) p.push(settings.pilotName);
@@ -733,7 +903,7 @@
     }
     function changePage(d) { currentPage += d; renderLogbook(); }
     function jumpToPage(v) { currentPage = parseInt(v, 10) || 1; renderLogbook(); }
-    function setViewMode(m) { settings.viewMode = m; persistSettings(); renderLogbook(); }
+    function setViewMode(m) { settings.viewMode = m; persistAllState(false, true); renderLogbook(); }
 
     const HOUR_INPUT_IDS = ['f-day-p1','f-day-p1us','f-day-p2','f-day-p2x','f-day-put','f-night-p1','f-night-p1us','f-night-p2','f-night-p2x','f-night-put'];
     function getCapacityColumnSuffix(cap) {
@@ -903,20 +1073,33 @@
       };
       const i = entries.findIndex(x => x.id === id);
       if (i >= 0) { entry.createdAt = entries[i].createdAt; entries[i] = entry; } else entries.push(entry);
-      persistEntries(); updatePilotSubtitle(); closeEntryModal(); renderLogbook(); showToast('Saved to CAD 407 logbook.');
+      persistAllState(true, false); closeEntryModal(); renderLogbook(); showToast('Saved to IndexedDB & localStorage.');
     }
-    function deleteEntry(id) { if (!confirm('Delete this entry?')) return; entries = entries.filter(e => e.id !== id); persistEntries(); updatePilotSubtitle(); renderLogbook(); }
+    function deleteEntry(id) { if (!confirm('Delete this entry?')) return; entries = entries.filter(e => e.id !== id); persistAllState(true, false); renderLogbook(); }
 
     // AI Smart Import + Image Compression + Gemini API
-    function getStoredGeminiKey() { return (localStorage.getItem(STORAGE_KEY_GEMINI) || '').replace(/[^\x20-\x7E]/g, '').trim(); }
+    function getStoredGeminiKey() { return (geminiApiKey || '').replace(/[^\x20-\x7E]/g, '').trim(); }
     function loadGeminiKeyUI() {
       const k = getStoredGeminiKey(), st = document.getElementById('gemini-key-status');
       document.getElementById('gemini-api-key-input').value = k;
-      st.textContent = k ? '✓ Key Saved Locally' : 'No Key Saved';
+      st.textContent = k ? '✓ Key Saved Permanently' : 'No Key Saved';
       st.className = k ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600';
     }
-    function saveGeminiKey() { const v = document.getElementById('gemini-api-key-input').value.replace(/[^\x20-\x7E]/g, '').trim(); if (!v) return showToast('Paste API key first.'); localStorage.setItem(STORAGE_KEY_GEMINI, v); loadGeminiKeyUI(); showToast('API key saved.'); }
-    function clearGeminiKey() { localStorage.removeItem(STORAGE_KEY_GEMINI); loadGeminiKeyUI(); showToast('API key cleared.'); }
+    function saveGeminiKey() {
+      const v = document.getElementById('gemini-api-key-input').value.replace(/[^\x20-\x7E]/g, '').trim();
+      if (!v) return showToast('Paste API key first.');
+      geminiApiKey = v;
+      persistAllState(false, true);
+      loadGeminiKeyUI();
+      showToast('API key saved permanently.');
+    }
+    function clearGeminiKey() {
+      geminiApiKey = '';
+      try { localStorage.removeItem(LEGACY_GEMINI_KEY); } catch (e) {}
+      persistAllState(false, true);
+      loadGeminiKeyUI();
+      showToast('API key cleared.');
+    }
     function toggleApiKeyVisibility() { const i = document.getElementById('gemini-api-key-input'), b = document.getElementById('toggle-key-vis-btn'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Show' : 'Hide'; }
 
     function handleAIImageSelect(ev) { const f = ev.target.files[0]; ev.target.value = ''; if (f) processImageFile(f); }
@@ -969,7 +1152,7 @@
 
     async function parseWithGemini() {
       const typed = document.getElementById('gemini-api-key-input').value.replace(/[^\x20-\x7E]/g, '').trim();
-      if (typed && typed !== getStoredGeminiKey()) { localStorage.setItem(STORAGE_KEY_GEMINI, typed); loadGeminiKeyUI(); }
+      if (typed && typed !== getStoredGeminiKey()) { geminiApiKey = typed; persistAllState(false, true); loadGeminiKeyUI(); }
       const apiKey = getStoredGeminiKey();
       if (!apiKey) return setAIStatus('error', 'Paste and save your Gemini API key first.');
       const rawText = document.getElementById('ai-raw-text').value.trim(), hint = document.getElementById('ai-context-hint').value.trim();
@@ -1140,7 +1323,7 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       if (sel.some(r => !isPreviewRowValid(r))) return setAIStatus('error', 'Fix highlighted rows before adding.');
       const now = Date.now();
       sel.forEach((r, i) => entries.push({ id: 'fl_' + now + '_' + i + '_' + Math.random().toString(36).slice(2,6), unit: 'decimal', createdAt: now + i, isSim: r.isSim, date: r.date, aircraftType: r.aircraftType, registration: r.registration || (r.isSim ? 'SIM' : ''), picName: r.picName || 'SELF', copilotName: r.copilotName || '', capacity: r.capacity, depIcao: r.depIcao, offMins: r.offMins, arrIcao: r.arrIcao, onMins: r.onMins, rawBlockMins: r.rawBlockMins, blockHours: r.blockHours, dayP1: r.dayP1, dayP1US: r.dayP1US, dayP2: r.dayP2, dayP2X: r.dayP2X, dayPUT: r.dayPUT, nightP1: r.nightP1, nightP1US: r.nightP1US, nightP2: r.nightP2, nightP2X: r.nightP2X, nightPUT: r.nightPUT, instHours: r.instHours, simHours: r.simHours, dayTO: r.dayTO, dayLdg: r.dayLdg, nightTO: r.nightTO, nightLdg: r.nightLdg, remarks: r.remarks }));
-      persistEntries(); updatePilotSubtitle(); clearAIPreview(); switchMainTab('logbook'); showToast(`Added ${sel.length} flight(s)!`);
+      persistAllState(true, false); clearAIPreview(); switchMainTab('logbook'); showToast(`Added ${sel.length} flight(s) permanently!`);
     }
 
     // Settings, Theme, Sample Data, JSON Backup
@@ -1163,11 +1346,16 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
         inst: parseDecimalInput(document.getElementById('ob-inst').value), sim: parseDecimalInput(document.getElementById('ob-sim').value),
         dayTO: +document.getElementById('ob-day-to').value || 0, dayLdg: +document.getElementById('ob-day-ldg').value || 0, nightTO: +document.getElementById('ob-night-to').value || 0, nightLdg: +document.getElementById('ob-night-ldg').value || 0
       };
-      o.block = sumDayNightDec(o); settings.opening = o; persistSettings(); closeSettingsModal(); renderLogbook(); showToast('Settings saved.');
+      o.block = sumDayNightDec(o); settings.opening = o; persistAllState(false, true); closeSettingsModal(); renderLogbook(); showToast('Settings saved.');
     }
-    function toggleTheme() { settings.darkMode = !settings.darkMode; applyTheme(); persistSettings(); }
+    function toggleTheme() { settings.darkMode = !settings.darkMode; applyTheme(); persistAllState(false, true); }
     function applyTheme() { document.documentElement.classList.toggle('dark', settings.darkMode); document.getElementById('theme-icon-sun').classList.toggle('hidden', !settings.darkMode); document.getElementById('theme-icon-moon').classList.toggle('hidden', settings.darkMode); }
-    function clearAllData() { if (!confirm('Delete ALL flight entries?')) return; entries = []; persistEntries(); updatePilotSubtitle(); closeSettingsModal(); renderLogbook(); }
+    function clearAllData() {
+      if (!confirm('Delete ALL flight entries permanently from this device?')) return;
+      entries = [];
+      try { localStorage.removeItem(LEGACY_ENTRIES_KEY); } catch (e) {}
+      persistAllState(true, false); closeSettingsModal(); renderLogbook();
+    }
     function loadSampleData() {
       const s = [
         { date: '2026-11-04', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. C.Chan', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'RJTT', onUtc: '05:15', dayTO: 1, dayLdg: 1, nightTO: 0, nightLdg: 0, instTime: '03:40', remarks: 'Short-haul 100% -> P1(U/S)' },
@@ -1177,11 +1365,11 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
         { date: '2026-11-20', aircraftType: 'A350 FFS-D', registration: 'HKCAD-SIM4', picName: 'TRE R.Tse', copilotName: 'SELF', isSim: true, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'VHHH', onUtc: '05:00', dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0, instTime: '04:00', simTime: '04:00', remarks: 'LPC / OPC Sim Check (P/UT)' }
       ];
       s.forEach((it, i) => { const n = normalizeAIParsedItem(it, i); n.id = 'smp_' + Date.now() + '_' + i; n.createdAt = Date.now() + i; entries.push(n); });
-      persistEntries(); updatePilotSubtitle(); renderLogbook(); showToast('Loaded 5 sample HKCAD flights.');
+      persistAllState(true, false); renderLogbook(); showToast('Loaded 5 sample HKCAD flights.');
     }
 
     function exportJSONBackup() {
-      const blob = new Blob([JSON.stringify({ format: 'HKCAD_CAD407_LOGBOOK_BACKUP', version: 3, unit: 'decimal', exportedAt: new Date().toISOString(), settings, entries: getSortedEntries() }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ format: 'HKCAD_CAD407_LOGBOOK_BACKUP', version: 4, unit: 'decimal', exportedAt: new Date().toISOString(), settings, entries: getSortedEntries() }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = `HKCAD_CAD407_Backup_${new Date().toISOString().slice(0,10)}.json`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -1195,12 +1383,12 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
           const d = JSON.parse(e.target.result); if (!d || !Array.isArray(d.entries)) throw new Error('Invalid JSON.');
           if (confirm(`Found ${d.entries.length} entries.\nOK = REPLACE current logbook.\nCancel = MERGE new entries.`)) {
             entries = d.entries.map(migrateEntry);
-            if (d.settings) { settings = { ...settings, ...d.settings, schemaVersion: 3, opening: migrateOpening(d.settings.opening, d.settings.schemaVersion || d.version) }; persistSettings(); applyTheme(); }
+            if (d.settings) { settings = { ...settings, ...d.settings, schemaVersion: 4, opening: migrateOpening(d.settings.opening, d.settings.schemaVersion || d.version) }; applyTheme(); }
           } else {
             const ids = new Set(entries.map(x => x.id));
             d.entries.forEach(it => { if (!ids.has(it.id)) entries.push(migrateEntry(it)); });
           }
-          persistEntries(); updatePilotSubtitle(); renderLogbook(); showToast('Backup imported.');
+          persistAllState(true, true); renderLogbook(); showToast('Backup imported & saved.');
         } catch (err) { alert('Import failed: ' + err.message); }
       };
       r.readAsText(f);
@@ -1284,7 +1472,8 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       b.className = navigator.onLine ? 'text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
     }
     window.addEventListener('online', updateNetBadge); window.addEventListener('offline', updateNetBadge);
-    loadState(); updateNetBadge(); renderLogbook();
+    updateNetBadge();
+    initStorageAndBoot();
   </script>
 </body>
 </html>
