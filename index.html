@@ -25,6 +25,9 @@
     .cad-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
     .cad-scroll::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.45); border-radius: 9999px; }
     .dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.8); }
+    .m-in { width: 100%; min-height: 44px; padding: 0 0.75rem; border-radius: 0.75rem; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.875rem; }
+    .m-num { width: 100%; min-height: 40px; padding: 0 0.25rem; border-radius: 0.5rem; border: 1px solid #cbd5e1; background: #ffffff; font-size: 0.75rem; font-family: ui-monospace, monospace; text-align: center; }
+    .dark .m-in, .dark .m-num { background: #1e293b; border-color: #334155; color: #f1f5f9; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
@@ -39,7 +42,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">HKCAD CAD 407 Logbook</h1>
             <span id="offline-badge" class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Offline Ready</span>
-            <span id="storage-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30" title="IndexedDB + localStorage mirror">Storage: Initializing...</span>
+            <span id="storage-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">Storage: Initializing...</span>
           </div>
           <p id="pilot-subtitle" class="text-xs text-slate-300 truncate max-w-[260px] sm:max-w-lg">Personal Flying Log Book • Decimal Hours</p>
         </div>
@@ -49,8 +52,7 @@
         <button onclick="openEntryModal()" class="min-h-[44px] px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow">+ Log Flight</button>
         <button onclick="exportHKCADPDF()" class="min-h-[44px] px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm shadow">Export HKCAD PDF</button>
         <button onclick="exportJSONBackup()" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shadow flex items-center gap-1.5" title="Save JSON Backup to iCloud Drive / Files">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          <span>Export JSON Backup</span>
+          <span>↓ Export JSON Backup</span>
         </button>
         <label class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-600 flex items-center cursor-pointer">
           <span>Import JSON</span>
@@ -167,13 +169,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-bold">Google Gemini API Key</h2>
-          <p class="text-xs text-slate-500">Saved permanently in IndexedDB &amp; localStorage mirror. Auto-applies HKCAD TO/Ldg capacity, Regional Credit, HK Day/Night &amp; 0.1 hr table.</p>
+          <p class="text-xs text-slate-500">Saved permanently in IndexedDB &amp; localStorage. Auto-retries 503/429 spikes (3x) and falls back to 2.5-flash-lite / 3.5-flash if busy.</p>
         </div>
         <span id="gemini-key-status" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600">No Key Saved</span>
       </div>
       <div class="flex flex-col sm:flex-row gap-2">
         <div class="relative flex-1">
-          <input id="gemini-api-key-input" type="password" autocomplete="off" placeholder="Paste Google AI Studio Gemini API Key (AIza...)" class="w-full min-h-[44px] pl-3.5 pr-12 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono" />
+          <input id="gemini-api-key-input" type="password" autocomplete="off" placeholder="Paste Google AI Studio Gemini API Key (AIza...)" class="m-in pr-12 font-mono" />
           <button type="button" onclick="toggleApiKeyVisibility()" id="toggle-key-vis-btn" class="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] px-2 text-xs font-semibold text-slate-500">Show</button>
         </div>
         <button type="button" onclick="saveGeminiKey()" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Save Key</button>
@@ -229,7 +231,7 @@
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-end gap-3">
       <div class="flex-1">
         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Optional AI Hint (Your Name / Home Base Timezone)</label>
-        <input id="ai-context-hint" type="text" placeholder="e.g. My name is Alex Wong, Home base HKG (UTC+8)" class="w-full min-h-[44px] px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" />
+        <input id="ai-context-hint" type="text" placeholder="e.g. My name is Alex Wong, Home base HKG (UTC+8)" class="m-in" />
       </div>
       <button id="ai-parse-btn" type="button" onclick="parseWithGemini()" class="min-h-[48px] px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg disabled:opacity-50">
         <span id="ai-parse-icon">⚡</span>
@@ -278,36 +280,24 @@
     <div class="min-h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-white dark:bg-slate-900 w-full sm:max-w-4xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden safe-bottom">
         <div class="px-5 py-4 bg-cad-navy text-white flex items-center justify-between">
-          <div>
-            <h2 id="modal-title" class="text-base sm:text-lg font-bold">Log New Flight / Simulator</h2>
-            <p class="text-xs text-slate-300">HKCAD CAD 407 • UTC Clock &amp; Decimal Hours (0.1 hr)</p>
-          </div>
+          <div><h2 id="modal-title" class="text-base sm:text-lg font-bold">Log New Flight / Simulator</h2><p class="text-xs text-slate-300">HKCAD CAD 407 • UTC Clock &amp; Decimal Hours (0.1 hr)</p></div>
           <button onclick="closeEntryModal()" class="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 text-white text-xl">&times;</button>
         </div>
         <form id="flight-form" onsubmit="saveFlightEntry(event)" class="p-4 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           <input type="hidden" id="entry-id" />
           <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-            <label class="flex items-center gap-3 cursor-pointer">
-              <input id="f-is-sim" type="checkbox" onchange="handleSimToggle()" class="w-5 h-5 accent-blue-600" />
-              <span class="text-sm font-semibold">Simulator Session (FTD / FFS)</span>
-            </label>
-            <div class="text-right">
-              <span class="text-[11px] uppercase text-slate-500 block">Raw Block / Credited</span>
-              <span id="calc-block-display" class="text-base font-bold tabular-nums text-blue-600 dark:text-blue-400">00:00 (0.0)</span>
-            </div>
+            <label class="flex items-center gap-3 cursor-pointer"><input id="f-is-sim" type="checkbox" onchange="handleSimToggle()" class="w-5 h-5 accent-blue-600" /><span class="text-sm font-semibold">Simulator Session (FTD / FFS)</span></label>
+            <div class="text-right"><span class="text-[11px] uppercase text-slate-500 block">Raw Block / Credited</span><span id="calc-block-display" class="text-base font-bold tabular-nums text-blue-600 dark:text-blue-400">00:00 (0.0)</span></div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="block text-xs font-semibold mb-1">Date (UTC) *</label><input id="f-date" type="date" required class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Aircraft Type *</label><input id="f-type" type="text" required placeholder="A350-900" oninput="this.value=this.value.toUpperCase()" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm uppercase" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Registration *</label><input id="f-reg" type="text" required placeholder="B-LRA" oninput="this.value=this.value.toUpperCase()" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm uppercase" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Date (UTC) *</label><input id="f-date" type="date" required class="m-in" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Aircraft Type *</label><input id="f-type" type="text" required placeholder="A350-900" oninput="this.value=this.value.toUpperCase()" class="m-in uppercase" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Registration *</label><input id="f-reg" type="text" required placeholder="B-LRA" oninput="this.value=this.value.toUpperCase()" class="m-in uppercase" /></div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block text-xs font-semibold mb-1">PIC Name *</label><input id="f-pic" type="text" required placeholder="Captain / SELF" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Co-Pilot / Student</label><input id="f-copilot" type="text" placeholder="FO / SO / Student" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" /></div>
+            <div><label class="block text-xs font-semibold mb-1">PIC Name *</label><input id="f-pic" type="text" required placeholder="Captain / SELF" class="m-in" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Co-Pilot / Student</label><input id="f-copilot" type="text" placeholder="FO / SO / Student" class="m-in" /></div>
           </div>
-
           <div>
             <label class="block text-xs font-semibold mb-1">Operating Capacity *</label>
             <div class="grid grid-cols-5 gap-1.5">
@@ -319,14 +309,12 @@
             </div>
             <input type="hidden" id="f-cap" value="P1" />
           </div>
-
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div><label class="block text-xs font-semibold mb-1">Dep ICAO *</label><input id="f-dep-icao" type="text" maxlength="6" required placeholder="VHHH" oninput="this.value=this.value.toUpperCase(); recalcBlockAndAutoFill(false);" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm uppercase font-mono" /></div>
-            <div><label class="block text-xs font-semibold mb-1">UTC Off-Blocks *</label><input id="f-off" type="text" inputmode="numeric" placeholder="08:30" onblur="normalizeClockField(this); recalcBlockAndAutoFill(true);" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Arr ICAO *</label><input id="f-arr-icao" type="text" maxlength="6" required placeholder="EGLL" oninput="this.value=this.value.toUpperCase(); recalcBlockAndAutoFill(false);" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm uppercase font-mono" /></div>
-            <div><label class="block text-xs font-semibold mb-1">UTC On-Blocks *</label><input id="f-on" type="text" inputmode="numeric" placeholder="21:15" onblur="normalizeClockField(this); recalcBlockAndAutoFill(true);" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Dep ICAO *</label><input id="f-dep-icao" type="text" maxlength="6" required placeholder="VHHH" oninput="this.value=this.value.toUpperCase(); recalcBlockAndAutoFill(false);" class="m-in uppercase font-mono" /></div>
+            <div><label class="block text-xs font-semibold mb-1">UTC Off-Blocks *</label><input id="f-off" type="text" inputmode="numeric" placeholder="08:30" onblur="normalizeClockField(this); recalcBlockAndAutoFill(true);" class="m-in font-mono" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Arr ICAO *</label><input id="f-arr-icao" type="text" maxlength="6" required placeholder="EGLL" oninput="this.value=this.value.toUpperCase(); recalcBlockAndAutoFill(false);" class="m-in uppercase font-mono" /></div>
+            <div><label class="block text-xs font-semibold mb-1">UTC On-Blocks *</label><input id="f-on" type="text" inputmode="numeric" placeholder="21:15" onblur="normalizeClockField(this); recalcBlockAndAutoFill(true);" class="m-in font-mono" /></div>
           </div>
-
           <div id="validation-banner" class="p-3 rounded-xl border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
             <span id="validation-text" class="font-medium">Enter Off-Blocks &amp; On-Blocks UTC times.</span>
             <div class="flex gap-1.5">
@@ -334,40 +322,37 @@
               <button type="button" onclick="autoBalanceHours()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">Full Block</button>
             </div>
           </div>
-
           <div id="flight-hours-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/60 space-y-2">
               <div class="flex justify-between"><span class="text-xs font-bold uppercase text-sky-800 dark:text-sky-300">Day Flying (0.0)</span><button type="button" onclick="fillAllToDay()" class="text-[11px] font-semibold underline">All Day</button></div>
               <div class="grid grid-cols-5 gap-1.5">
-                <div><label class="block text-[10px] mb-1">P1</label><input id="f-day-p1" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[10px] mb-1">P1(U/S)</label><input id="f-day-p1us" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[10px] mb-1">P2</label><input id="f-day-p2" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[10px] mb-1">P2X</label><input id="f-day-p2x" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[10px] mb-1">P/UT</label><input id="f-day-put" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P1</label><input id="f-day-p1" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+                <div><label class="block text-[10px] mb-1">P1(U/S)</label><input id="f-day-p1us" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+                <div><label class="block text-[10px] mb-1">P2</label><input id="f-day-p2" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+                <div><label class="block text-[10px] mb-1">P2X</label><input id="f-day-p2x" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+                <div><label class="block text-[10px] mb-1">P/UT</label><input id="f-day-put" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
               </div>
             </div>
             <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/60 space-y-2">
               <div class="flex justify-between"><span class="text-xs font-bold uppercase text-indigo-800 dark:text-indigo-300">Night Flying (0.0)</span><button type="button" onclick="fillAllToNight()" class="text-[11px] font-semibold underline">All Night</button></div>
               <div class="grid grid-cols-5 gap-1.5">
-                <div><label class="block text-[10px] mb-1">P1</label><input id="f-night-p1" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[10px] mb-1">P1(U/S)</label><input id="f-night-p1us" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[10px] mb-1">P2</label><input id="f-night-p2" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[10px] mb-1">P2X</label><input id="f-night-p2x" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[10px] mb-1">P/UT</label><input id="f-night-put" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P1</label><input id="f-night-p1" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+                <div><label class="block text-[10px] mb-1">P1(U/S)</label><input id="f-night-p1us" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+                <div><label class="block text-[10px] mb-1">P2</label><input id="f-night-p2" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+                <div><label class="block text-[10px] mb-1">P2X</label><input id="f-night-p2x" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+                <div><label class="block text-[10px] mb-1">P/UT</label><input id="f-night-put" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
               </div>
             </div>
           </div>
-
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
-            <div><label class="block text-xs font-semibold mb-1">Instrument</label><input id="f-inst" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[44px] px-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono text-center" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Simulator</label><input id="f-sim" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[44px] px-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono text-center" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Day T/O</label><input id="f-day-to" type="number" min="0" inputmode="numeric" value="0" class="w-full min-h-[44px] px-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono text-center" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Day Ldg</label><input id="f-day-ldg" type="number" min="0" inputmode="numeric" value="0" class="w-full min-h-[44px] px-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono text-center" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Night T/O</label><input id="f-night-to" type="number" min="0" inputmode="numeric" value="0" class="w-full min-h-[44px] px-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono text-center" /></div>
-            <div><label class="block text-xs font-semibold mb-1">Night Ldg</label><input id="f-night-ldg" type="number" min="0" inputmode="numeric" value="0" class="w-full min-h-[44px] px-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono text-center" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Instrument</label><input id="f-inst" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Simulator</label><input id="f-sim" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="m-num" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Day T/O</label><input id="f-day-to" type="number" min="0" inputmode="numeric" value="0" class="m-num" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Day Ldg</label><input id="f-day-ldg" type="number" min="0" inputmode="numeric" value="0" class="m-num" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Night T/O</label><input id="f-night-to" type="number" min="0" inputmode="numeric" value="0" class="m-num" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Night Ldg</label><input id="f-night-ldg" type="number" min="0" inputmode="numeric" value="0" class="m-num" /></div>
           </div>
-
-          <div><label class="block text-xs font-semibold mb-1">Remarks</label><input id="f-remarks" type="text" placeholder="ILS RWY 07L, P1 U/S PF, etc." class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Remarks</label><input id="f-remarks" type="text" placeholder="ILS RWY 07L, P1 U/S PF, etc." class="m-in" /></div>
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
             <button type="button" onclick="closeEntryModal()" class="min-h-[44px] px-5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">Cancel</button>
             <button type="submit" class="min-h-[44px] px-6 rounded-xl bg-blue-600 text-white font-semibold text-sm shadow">Save Entry</button>
@@ -387,28 +372,28 @@
         </div>
         <form onsubmit="saveSettings(event)" class="p-4 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block text-xs font-semibold mb-1">Holder Name</label><input id="s-pilot-name" type="text" placeholder="Capt. Alex Wong" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" /></div>
-            <div><label class="block text-xs font-semibold mb-1">HKCAD License No.</label><input id="s-license-no" type="text" placeholder="HKATPL-12345" oninput="this.value=this.value.toUpperCase()" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm uppercase" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Holder Name</label><input id="s-pilot-name" type="text" placeholder="Capt. Alex Wong" class="m-in" /></div>
+            <div><label class="block text-xs font-semibold mb-1">HKCAD License No.</label><input id="s-license-no" type="text" placeholder="HKATPL-12345" oninput="this.value=this.value.toUpperCase()" class="m-in uppercase" /></div>
           </div>
           <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
             <h3 class="text-xs font-bold uppercase text-slate-500 mb-2">Brought Forward Totals (Decimal Hours)</h3>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <div><label class="block text-[11px] mb-1">Day P1</label><input id="ob-day-p1" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Day P1(U/S)</label><input id="ob-day-p1us" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Day P2</label><input id="ob-day-p2" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Day P2X</label><input id="ob-day-p2x" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Day P/UT</label><input id="ob-day-put" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Night P1</label><input id="ob-night-p1" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Night P1(U/S)</label><input id="ob-night-p1us" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Night P2</label><input id="ob-night-p2" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Night P2X</label><input id="ob-night-p2x" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Night P/UT</label><input id="ob-night-put" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Inst.</label><input id="ob-inst" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Sim.</label><input id="ob-sim" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Day T/O</label><input id="ob-day-to" type="number" min="0" value="0" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Day Ldg</label><input id="ob-day-ldg" type="number" min="0" value="0" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Night T/O</label><input id="ob-night-to" type="number" min="0" value="0" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Night Ldg</label><input id="ob-night-ldg" type="number" min="0" value="0" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+              <div><label class="block text-[11px] mb-1">Day P1</label><input id="ob-day-p1" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Day P1(U/S)</label><input id="ob-day-p1us" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Day P2</label><input id="ob-day-p2" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Day P2X</label><input id="ob-day-p2x" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Day P/UT</label><input id="ob-day-put" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Night P1</label><input id="ob-night-p1" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Night P1(U/S)</label><input id="ob-night-p1us" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Night P2</label><input id="ob-night-p2" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Night P2X</label><input id="ob-night-p2x" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Night P/UT</label><input id="ob-night-put" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Inst.</label><input id="ob-inst" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Sim.</label><input id="ob-sim" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Day T/O</label><input id="ob-day-to" type="number" min="0" value="0" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Day Ldg</label><input id="ob-day-ldg" type="number" min="0" value="0" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Night T/O</label><input id="ob-night-to" type="number" min="0" value="0" class="m-num" /></div>
+              <div><label class="block text-[11px] mb-1">Night Ldg</label><input id="ob-night-ldg" type="number" min="0" value="0" class="m-num" /></div>
             </div>
           </div>
           <div class="border-t border-slate-200 dark:border-slate-800 pt-3 flex flex-wrap justify-between gap-2">
@@ -429,7 +414,6 @@
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold shadow-xl"></div>
 
   <script>
-    // PWA Manifest & Icon
     (function () {
       try {
         const c = document.createElement('canvas'); c.width = 180; c.height = 180;
@@ -444,24 +428,11 @@
       } catch (e) {}
     })();
 
-    // =========================================================================
-    // Permanent Storage: IndexedDB ('HKCAD_Logbook_DB' -> 'flights' & 'meta')
-    // + Synchronous localStorage Mirror ('hkcad_logbook_v1') + Legacy Migration
-    // =========================================================================
-    const IDB_NAME = 'HKCAD_Logbook_DB';
-    const IDB_VERSION = 2;
-    const IDB_STORE_FLIGHTS = 'flights';
-    const IDB_STORE_META = 'meta';
-    const LS_MIRROR_KEY = 'hkcad_logbook_v1';
-    const LEGACY_ENTRIES_KEY = 'hkcad_cad407_entries_v1';
-    const LEGACY_SETTINGS_KEY = 'hkcad_cad407_settings_v1';
-    const LEGACY_GEMINI_KEY = 'hkcad_cad407_gemini_key_v1';
+    const IDB_NAME = 'HKCAD_Logbook_DB', IDB_VERSION = 2, IDB_STORE_FLIGHTS = 'flights', IDB_STORE_META = 'meta';
+    const LS_MIRROR_KEY = 'hkcad_logbook_v1', LEGACY_ENTRIES_KEY = 'hkcad_cad407_entries_v1', LEGACY_SETTINGS_KEY = 'hkcad_cad407_settings_v1', LEGACY_GEMINI_KEY = 'hkcad_cad407_gemini_key_v1';
     const ROWS_PER_PAGE = 14;
 
-    let idbHandle = null;
-    let isStoragePersistent = false;
-    let geminiApiKey = '';
-    let entries = [];
+    let idbHandle = null, isStoragePersistent = false, geminiApiKey = '', entries = [];
     let settings = { schemaVersion: 4, pilotName: '', licenseNo: '', darkMode: false, viewMode: window.innerWidth < 768 ? 'cards' : 'table', opening: createZeroTotals() };
     let currentPage = 1, activeTab = 'logbook', aiImageBase64 = null, aiImageMime = null, aiPreviewRows = [];
 
@@ -482,162 +453,73 @@
         req.onerror = e => reject(e.target.error);
       });
     }
-
-    function idbGetAll(db, storeName) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readonly');
-        const req = tx.objectStore(storeName).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
+    function idbGetAll(db, stName) {
+      return new Promise((res, rej) => { const rq = db.transaction(stName, 'readonly').objectStore(stName).getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error); });
     }
-
     function idbWriteFlights(db, list) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE_FLIGHTS, 'readwrite');
-        const st = tx.objectStore(IDB_STORE_FLIGHTS);
-        st.clear();
-        list.forEach(item => st.put(item));
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
+      return new Promise((res, rej) => { const tx = db.transaction(IDB_STORE_FLIGHTS, 'readwrite'), st = tx.objectStore(IDB_STORE_FLIGHTS); st.clear(); list.forEach(x => st.put(x)); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
     }
-
-    function idbWriteMeta(db, records) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE_META, 'readwrite');
-        const st = tx.objectStore(IDB_STORE_META);
-        records.forEach(r => st.put(r));
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
+    function idbWriteMeta(db, recs) {
+      return new Promise((res, rej) => { const tx = db.transaction(IDB_STORE_META, 'readwrite'), st = tx.objectStore(IDB_STORE_META); recs.forEach(r => st.put(r)); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
     }
-
     function mirrorToLocalStorage(updatedAt = Date.now()) {
-      try {
-        localStorage.setItem(LS_MIRROR_KEY, JSON.stringify({
-          schemaVersion: 4,
-          updatedAt,
-          entries,
-          settings,
-          geminiApiKey
-        }));
-      } catch (err) {
-        console.warn('localStorage mirror write failed:', err);
-      }
+      try { localStorage.setItem(LS_MIRROR_KEY, JSON.stringify({ schemaVersion: 4, updatedAt, entries, settings, geminiApiKey })); } catch (e) {}
       updateStorageStatusBadge();
     }
-
     function persistAllState(saveFlights = true, saveMeta = true) {
       const now = Date.now();
       mirrorToLocalStorage(now);
       if (idbHandle) {
-        if (saveFlights) idbWriteFlights(idbHandle, entries).catch(e => console.warn('IDB flights write error:', e));
-        if (saveMeta) idbWriteMeta(idbHandle, [
-          { key: 'settings', value: settings, updatedAt: now },
-          { key: 'geminiApiKey', value: geminiApiKey, updatedAt: now },
-          { key: 'updatedAt', value: now }
-        ]).catch(e => console.warn('IDB meta write error:', e));
+        if (saveFlights) idbWriteFlights(idbHandle, entries).catch(() => {});
+        if (saveMeta) idbWriteMeta(idbHandle, [{ key: 'settings', value: settings, updatedAt: now }, { key: 'geminiApiKey', value: geminiApiKey, updatedAt: now }, { key: 'updatedAt', value: now }]).catch(() => {});
       }
       updatePilotSubtitle();
       updateStorageStatusBadge();
     }
-
     function updateStorageStatusBadge() {
-      const badge = document.getElementById('storage-status-badge');
-      if (!badge) return;
-      const modeLabel = idbHandle ? (isStoragePersistent ? 'Persistent IDB + Mirror' : 'IDB + Mirror') : 'localStorage';
-      badge.textContent = `✓ ${entries.length} ${entries.length === 1 ? 'flight' : 'flights'} saved (${modeLabel})`;
-      badge.title = `IndexedDB '${IDB_NAME}' ('${IDB_STORE_FLIGHTS}') + localStorage '${LS_MIRROR_KEY}'${isStoragePersistent ? ' • iPadOS Persistent Storage Granted' : ''}`;
+      const b = document.getElementById('storage-status-badge');
+      if (!b) return;
+      const mode = idbHandle ? (isStoragePersistent ? 'Persistent IDB + Mirror' : 'IDB + Mirror') : 'localStorage';
+      b.textContent = `✓ ${entries.length} ${entries.length === 1 ? 'flight' : 'flights'} saved (${mode})`;
+      b.title = `IndexedDB '${IDB_NAME}' ('${IDB_STORE_FLIGHTS}') + localStorage '${LS_MIRROR_KEY}'`;
     }
 
     async function initStorageAndBoot() {
-      // 1. Request persistent storage on iPadOS/Safari
       if (navigator.storage && navigator.storage.persist) {
-        try {
-          isStoragePersistent = await navigator.storage.persist();
-        } catch (e) {
-          try { isStoragePersistent = await navigator.storage.persisted(); } catch (_) {}
-        }
+        try { isStoragePersistent = await navigator.storage.persist(); } catch { try { isStoragePersistent = await navigator.storage.persisted(); } catch {} }
       }
+      let lsMirror = null, legacyEntries = [], legacySettings = null, legacyKey = '';
+      try { const r = localStorage.getItem(LS_MIRROR_KEY); if (r) lsMirror = JSON.parse(r); } catch {}
+      try { const r = localStorage.getItem(LEGACY_ENTRIES_KEY); if (r) { const p = JSON.parse(r); if (Array.isArray(p)) legacyEntries = p; } } catch {}
+      try { const r = localStorage.getItem(LEGACY_SETTINGS_KEY); if (r) legacySettings = JSON.parse(r); } catch {}
+      try { legacyKey = (localStorage.getItem(LEGACY_GEMINI_KEY) || '').replace(/[^\x20-\x7E]/g, '').trim(); } catch {}
 
-      // 2. Read localStorage mirror & any older legacy keys
-      let lsMirror = null;
-      try { const raw = localStorage.getItem(LS_MIRROR_KEY); if (raw) lsMirror = JSON.parse(raw); } catch (e) {}
-
-      let legacyEntries = [];
-      try { const re = localStorage.getItem(LEGACY_ENTRIES_KEY); if (re) { const p = JSON.parse(re); if (Array.isArray(p)) legacyEntries = p; } } catch (e) {}
-
-      let legacySettings = null;
-      try { const rs = localStorage.getItem(LEGACY_SETTINGS_KEY); if (rs) legacySettings = JSON.parse(rs); } catch (e) {}
-
-      let legacyKey = '';
-      try { legacyKey = (localStorage.getItem(LEGACY_GEMINI_KEY) || '').replace(/[^\x20-\x7E]/g, '').trim(); } catch (e) {}
-
-      // 3. Open IndexedDB and read stored flights + meta
-      let idbFlights = [], idbMetaMap = {};
+      let idbFlights = [], idbMeta = {};
       try {
         idbHandle = await openLogbookDB();
         idbFlights = await idbGetAll(idbHandle, IDB_STORE_FLIGHTS);
-        const metaRows = await idbGetAll(idbHandle, IDB_STORE_META);
-        metaRows.forEach(r => { idbMetaMap[r.key] = r.value; });
-      } catch (e) {
-        console.warn('IndexedDB init failed, falling back to localStorage:', e);
-        idbHandle = null;
-      }
+        (await idbGetAll(idbHandle, IDB_STORE_META)).forEach(r => idbMeta[r.key] = r.value);
+      } catch { idbHandle = null; }
 
-      // 4. Reconcile primary IDB, localStorage mirror, and older keys without losing flights
-      const idbUpdated = Number(idbMetaMap.updatedAt || 0);
-      const lsUpdated = Number(lsMirror?.updatedAt || 0);
-      const lsEntries = Array.isArray(lsMirror?.entries) ? lsMirror.entries : [];
+      const idbUpd = +(idbMeta.updatedAt || 0), lsUpd = +(lsMirror?.updatedAt || 0), lsEnt = Array.isArray(lsMirror?.entries) ? lsMirror.entries : [];
+      if (idbFlights.length > 0 && !(lsUpd > idbUpd && lsEnt.length > idbFlights.length)) entries = idbFlights.map(migrateEntry);
+      else if (lsEnt.length > 0) entries = lsEnt.map(migrateEntry);
+      else if (legacyEntries.length > 0) entries = legacyEntries.map(migrateEntry);
 
-      if (idbFlights.length > 0 && !(lsUpdated > idbUpdated && lsEntries.length > idbFlights.length)) {
-        entries = idbFlights.map(migrateEntry);
-      } else if (lsEntries.length > 0) {
-        entries = lsEntries.map(migrateEntry);
-      } else if (legacyEntries.length > 0) {
-        entries = legacyEntries.map(migrateEntry);
-      }
-
-      // Merge any unmigrated legacy entries if not already present by id
       if (legacyEntries.length > 0) {
-        const seenIds = new Set(entries.map(x => x.id));
-        legacyEntries.forEach(le => {
-          if (le && le.id && !seenIds.has(le.id)) {
-            entries.push(migrateEntry(le));
-            seenIds.add(le.id);
-          }
-        });
+        const seen = new Set(entries.map(x => x.id));
+        legacyEntries.forEach(le => { if (le?.id && !seen.has(le.id)) { entries.push(migrateEntry(le)); seen.add(le.id); } });
       }
+      const chosenSet = idbMeta.settings || lsMirror?.settings || legacySettings;
+      if (chosenSet) settings = { ...settings, ...chosenSet, schemaVersion: 4, opening: migrateOpening(chosenSet.opening, chosenSet.schemaVersion) };
+      geminiApiKey = (idbMeta.geminiApiKey || lsMirror?.geminiApiKey || legacyKey || '').replace(/[^\x20-\x7E]/g, '').trim();
 
-      // Restore settings (IDB meta -> hkcad_logbook_v1 -> legacy key)
-      const chosenSettings = idbMetaMap.settings || lsMirror?.settings || legacySettings;
-      if (chosenSettings) {
-        settings = {
-          ...settings,
-          ...chosenSettings,
-          schemaVersion: 4,
-          opening: migrateOpening(chosenSettings.opening, chosenSettings.schemaVersion)
-        };
-      }
-
-      // Restore Gemini API key (IDB meta -> hkcad_logbook_v1 -> legacy key)
-      geminiApiKey = (idbMetaMap.geminiApiKey || lsMirror?.geminiApiKey || legacyKey || '').replace(/[^\x20-\x7E]/g, '').trim();
-
-      // 5. Commit unified migrated state back to both IndexedDB & hkcad_logbook_v1
       persistAllState(true, true);
-      applyTheme();
-      updatePilotSubtitle();
-      loadGeminiKeyUI();
-      updateStorageStatusBadge();
-      renderLogbook();
+      applyTheme(); updatePilotSubtitle(); loadGeminiKeyUI(); updateStorageStatusBadge(); renderLogbook();
     }
 
     function round1(v) { return Math.round((Number(v) || 0) * 10) / 10; }
-    function minutesToHKCADDecimal(mins) {
-      const m = Math.max(0, Math.round(mins || 0));
-      return round1(Math.floor(m / 60) + (m % 60 === 0 ? 0 : Math.ceil((m % 60) / 6) / 10));
-    }
+    function minutesToHKCADDecimal(mins) { const m = Math.max(0, Math.round(mins || 0)); return round1(Math.floor(m / 60) + (m % 60 === 0 ? 0 : Math.ceil((m % 60) / 6) / 10)); }
     function formatDec(v, blankIfZero = false) { const r = round1(v || 0); return (blankIfZero && r === 0) ? '' : r.toFixed(1); }
     function parseDecimalInput(v) {
       if (v === undefined || v === null || String(v).trim() === '') return 0;
@@ -664,13 +546,8 @@
       return { ...e, unit: 'decimal', capacity: cap, rawBlockMins: e.rawBlockMins !== undefined ? e.rawBlockMins : (e.blockMins || 0), blockHours: e.isSim ? 0 : round1(d1+d1us+d2+dx+dp+n1+n1us+n2+nx+np), dayP1: d1, dayP1US: d1us, dayP2: d2, dayP2X: dx, dayPUT: dp, nightP1: n1, nightP1US: n1us, nightP2: n2, nightP2X: nx, nightPUT: np, instHours: minutesToHKCADDecimal(e.instMins || 0), simHours: minutesToHKCADDecimal(e.simMins || 0) };
     }
     function migrateOpening(op, ver) {
-      const o = { ...createZeroTotals(), ...(op || {}) };
-      const c = (ver || 1) >= 2 ? v => round1(v) : v => minutesToHKCADDecimal(v);
-      const r = {
-        dayP1: c(o.dayP1), dayP1US: c(o.dayP1US || 0), dayP2: c(o.dayP2), dayP2X: c(o.dayP2X), dayPUT: c(o.dayPUT !== undefined ? o.dayPUT : (o.dayDual || 0)),
-        nightP1: c(o.nightP1), nightP1US: c(o.nightP1US || 0), nightP2: c(o.nightP2), nightP2X: c(o.nightP2X), nightPUT: c(o.nightPUT !== undefined ? o.nightPUT : (o.nightDual || 0)),
-        inst: c(o.inst), sim: c(o.sim), dayTO: +o.dayTO || 0, dayLdg: +o.dayLdg || 0, nightTO: +o.nightTO || 0, nightLdg: +o.nightLdg || 0
-      };
+      const o = { ...createZeroTotals(), ...(op || {}) }, c = (ver || 1) >= 2 ? v => round1(v) : v => minutesToHKCADDecimal(v);
+      const r = { dayP1: c(o.dayP1), dayP1US: c(o.dayP1US || 0), dayP2: c(o.dayP2), dayP2X: c(o.dayP2X), dayPUT: c(o.dayPUT !== undefined ? o.dayPUT : (o.dayDual || 0)), nightP1: c(o.nightP1), nightP1US: c(o.nightP1US || 0), nightP2: c(o.nightP2), nightP2X: c(o.nightP2X), nightPUT: c(o.nightPUT !== undefined ? o.nightPUT : (o.nightDual || 0)), inst: c(o.inst), sim: c(o.sim), dayTO: +o.dayTO || 0, dayLdg: +o.dayLdg || 0, nightTO: +o.nightTO || 0, nightLdg: +o.nightLdg || 0 };
       r.block = sumDayNightDec(r); return r;
     }
 
@@ -681,18 +558,14 @@
       p.push(`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} • Decimal CAD 407`);
       document.getElementById('pilot-subtitle').textContent = p.join(' • ');
     }
-
     function switchMainTab(tab) {
-      activeTab = tab;
-      const isAI = tab === 'ai';
+      activeTab = tab; const isAI = tab === 'ai';
       document.getElementById('tab-logbook').classList.toggle('hidden', isAI);
       document.getElementById('tab-ai').classList.toggle('hidden', !isAI);
       document.getElementById('tab-btn-logbook').className = `min-h-[42px] px-4 rounded-xl text-sm font-semibold ${!isAI ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}`;
       document.getElementById('tab-btn-ai').className = `min-h-[42px] px-4 rounded-xl text-sm font-semibold flex items-center gap-1.5 ${isAI ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}`;
-      if (isAI) {
-        const h = document.getElementById('ai-context-hint');
-        if (!h.value && settings.pilotName) h.value = `My name is ${settings.pilotName}.`;
-      } else renderLogbook();
+      if (isAI) { const h = document.getElementById('ai-context-hint'); if (!h.value && settings.pilotName) h.value = `My name is ${settings.pilotName}.`; }
+      else renderLogbook();
     }
 
     function parseClockToMinutes(str) {
@@ -724,20 +597,14 @@
     function sumDayNightDec(o) { return round1((o.dayP1||0)+(o.dayP1US||0)+(o.dayP2||0)+(o.dayP2X||0)+(o.dayPUT||0)+(o.nightP1||0)+(o.nightP1US||0)+(o.nightP2||0)+(o.nightP2X||0)+(o.nightPUT||0)); }
     function normalizeClockField(el) { const m = parseClockToMinutes(el.value); if (m !== null) el.value = formatClock(m); }
 
-    // Rule 2: Regional Credited Block-Time Formula
+    // HKCAD Rules 1–4
     function getHKCADSectorInfo(depIcao, arrIcao) {
       const dep = String(depIcao || '').trim().toUpperCase(), arr = String(arrIcao || '').trim().toUpperCase();
       const sector = (arr === 'VHHH' && dep && dep !== 'VHHH') ? dep : (arr || dep);
       if (!sector) return { sector: '', haulType: 'Short-Haul (100%)' };
-      if (sector === 'YPPH' || ((sector.startsWith('V') || sector.startsWith('R') || sector.startsWith('Z') || sector.startsWith('W') || sector.startsWith('O')) && sector !== 'OMDB')) {
-        return { sector, haulType: 'Short-Haul (100%)' };
-      }
-      if (sector.startsWith('K') || sector.startsWith('PH') || sector.startsWith('PA') || sector.startsWith('E') || sector.startsWith('L') || sector.startsWith('D') || sector.startsWith('F') || sector.startsWith('G') || sector.startsWith('H')) {
-        return { sector, haulType: 'Long-Haul (1/2 + 1.5h)' };
-      }
-      if (sector === 'OMDB' || (sector.startsWith('Y') && sector !== 'YPPH')) {
-        return { sector, haulType: 'Med-Long (1/3 + 1.5h)' };
-      }
+      if (sector === 'YPPH' || ((sector.startsWith('V') || sector.startsWith('R') || sector.startsWith('Z') || sector.startsWith('W') || sector.startsWith('O')) && sector !== 'OMDB')) return { sector, haulType: 'Short-Haul (100%)' };
+      if (sector.startsWith('K') || sector.startsWith('PH') || sector.startsWith('PA') || sector.startsWith('E') || sector.startsWith('L') || sector.startsWith('D') || sector.startsWith('F') || sector.startsWith('G') || sector.startsWith('H')) return { sector, haulType: 'Long-Haul (1/2 + 1.5h)' };
+      if (sector === 'OMDB' || (sector.startsWith('Y') && sector !== 'YPPH')) return { sector, haulType: 'Med-Long (1/3 + 1.5h)' };
       return { sector, haulType: 'Standard (100%)' };
     }
     function getHKCADCreditedMinutes(totalBlockMins, depIcao, arrIcao) {
@@ -748,27 +615,18 @@
       else if (haulType.startsWith('Med-Long')) c = (totalBlockMins / 3) + 90;
       return { creditedMins: Math.min(totalBlockMins, Math.max(0, c)), haulType };
     }
-
-    // Rule 3: Hong Kong Base (UTC+8) UTC Day vs Night Overlap (HK Night = 11:00–22:00 UTC)
     function splitHKBaseDayNight(offMins, totalBlockMins) {
       if (offMins === null || offMins === undefined || !totalBlockMins || totalBlockMins <= 0) return { dayRatio: 1, nightRatio: 0 };
-      const start = offMins, end = offMins + totalBlockMins;
-      let rawNight = 0;
-      for (let d = 0; d <= 2; d++) {
-        const ws = d * 1440 + 660, we = d * 1440 + 1320;
-        rawNight += Math.max(0, Math.min(end, we) - Math.max(start, ws));
-      }
+      const start = offMins, end = offMins + totalBlockMins; let rawNight = 0;
+      for (let d = 0; d <= 2; d++) { const ws = d * 1440 + 660, we = d * 1440 + 1320; rawNight += Math.max(0, Math.min(end, we) - Math.max(start, ws)); }
       const rawDay = Math.max(0, totalBlockMins - rawNight);
       return { dayRatio: rawDay / totalBlockMins, nightRatio: rawNight / totalBlockMins };
     }
-
-    // Combined Rules 1–4 Calculator
     function computeHKCADFlightMetrics({ depIcao, arrIcao, offMins, onMins, dayTO, dayLdg, nightTO, nightLdg, isSim, capacityOverride }) {
       const totalTO = (dayTO || 0) + (nightTO || 0), totalLdg = (dayLdg || 0) + (nightLdg || 0);
       let capacity = capacityOverride ? normalizeCapacityName(capacityOverride) : (isSim ? 'P/UT' : ((totalTO > 0 || totalLdg > 0) ? 'P1 U/S' : 'P2'));
       const rawBlockMins = (offMins !== null && onMins !== null) ? calculateBlockMinutes(offMins, onMins) : 0;
       if (isSim || rawBlockMins <= 0) return { capacity, rawBlockMins, dayDec: 0, nightDec: 0, totalDec: 0, haulType: isSim ? 'Simulator' : '' };
-
       const { creditedMins, haulType } = getHKCADCreditedMinutes(rawBlockMins, depIcao, arrIcao);
       const { dayRatio, nightRatio } = splitHKBaseDayNight(offMins, rawBlockMins);
       const dayDec = minutesToHKCADDecimal(Math.round(creditedMins * dayRatio));
@@ -906,14 +764,7 @@
     function setViewMode(m) { settings.viewMode = m; persistAllState(false, true); renderLogbook(); }
 
     const HOUR_INPUT_IDS = ['f-day-p1','f-day-p1us','f-day-p2','f-day-p2x','f-day-put','f-night-p1','f-night-p1us','f-night-p2','f-night-p2x','f-night-put'];
-    function getCapacityColumnSuffix(cap) {
-      const c = normalizeCapacityName(cap);
-      if (c === 'P1') return 'p1';
-      if (c === 'P1 U/S') return 'p1us';
-      if (c === 'P2') return 'p2';
-      if (c === 'P2X') return 'p2x';
-      return 'put';
-    }
+    function getCapacityColumnSuffix(cap) { const c = normalizeCapacityName(cap); return c === 'P1' ? 'p1' : (c === 'P1 U/S' ? 'p1us' : (c === 'P2' ? 'p2' : (c === 'P2X' ? 'p2x' : 'put'))); }
 
     function openEntryModal(editId = null) {
       const form = document.getElementById('flight-form'); form.reset();
@@ -982,12 +833,10 @@
       else if (autoFill) document.getElementById('f-sim').value = '0.0';
       recalcBlockAndAutoFill(autoFill);
     }
-
     function getFormDayNightSum() { return round1(HOUR_INPUT_IDS.reduce((a,id) => a + parseDecimalInput(document.getElementById(id).value), 0)); }
 
     function recalcBlockAndAutoFill(allow = true) {
-      const sim = document.getElementById('f-is-sim').checked;
-      const off = parseClockToMinutes(document.getElementById('f-off').value), on = parseClockToMinutes(document.getElementById('f-on').value);
+      const sim = document.getElementById('f-is-sim').checked, off = parseClockToMinutes(document.getElementById('f-off').value), on = parseClockToMinutes(document.getElementById('f-on').value);
       const raw = (off !== null && on !== null) ? calculateBlockMinutes(off, on) : 0;
       const m = computeHKCADFlightMetrics({ depIcao: document.getElementById('f-dep-icao').value, arrIcao: document.getElementById('f-arr-icao').value, offMins: off, onMins: on, isSim: sim, capacityOverride: document.getElementById('f-cap').value });
       document.getElementById('calc-block-display').textContent = sim ? `${formatMinutes(raw)} (${minutesToHKCADDecimal(raw).toFixed(1)})` : `${formatMinutes(raw)}${(!sim && off!==null && on!==null && on<off)?' +1d':''} → Credited ${m.totalDec.toFixed(1)}h`;
@@ -1023,8 +872,7 @@
       const sim = document.getElementById('f-is-sim').checked, off = parseClockToMinutes(document.getElementById('f-off').value), on = parseClockToMinutes(document.getElementById('f-on').value);
       const raw = calculateBlockMinutes(off, on), full = minutesToHKCADDecimal(raw);
       if (sim) { if (raw > 0) document.getElementById('f-sim').value = full.toFixed(1); updateValidationBanner(); return; }
-      const s = getCapacityColumnSuffix(document.getElementById('f-cap').value);
-      const nVal = round1(Math.min(parseDecimalInput(document.getElementById(`f-night-${s}`).value), full));
+      const s = getCapacityColumnSuffix(document.getElementById('f-cap').value), nVal = round1(Math.min(parseDecimalInput(document.getElementById(`f-night-${s}`).value), full));
       HOUR_INPUT_IDS.forEach(id => document.getElementById(id).value = '0.0');
       document.getElementById(`f-day-${s}`).value = round1(Math.max(0, full - nVal)).toFixed(1);
       document.getElementById(`f-night-${s}`).value = nVal.toFixed(1);
@@ -1077,7 +925,7 @@
     }
     function deleteEntry(id) { if (!confirm('Delete this entry?')) return; entries = entries.filter(e => e.id !== id); persistAllState(true, false); renderLogbook(); }
 
-    // AI Smart Import + Image Compression + Gemini API
+    // AI Smart Import + Image Compression + Gemini Retry/Fallback
     function getStoredGeminiKey() { return (geminiApiKey || '').replace(/[^\x20-\x7E]/g, '').trim(); }
     function loadGeminiKeyUI() {
       const k = getStoredGeminiKey(), st = document.getElementById('gemini-key-status');
@@ -1085,21 +933,8 @@
       st.textContent = k ? '✓ Key Saved Permanently' : 'No Key Saved';
       st.className = k ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600';
     }
-    function saveGeminiKey() {
-      const v = document.getElementById('gemini-api-key-input').value.replace(/[^\x20-\x7E]/g, '').trim();
-      if (!v) return showToast('Paste API key first.');
-      geminiApiKey = v;
-      persistAllState(false, true);
-      loadGeminiKeyUI();
-      showToast('API key saved permanently.');
-    }
-    function clearGeminiKey() {
-      geminiApiKey = '';
-      try { localStorage.removeItem(LEGACY_GEMINI_KEY); } catch (e) {}
-      persistAllState(false, true);
-      loadGeminiKeyUI();
-      showToast('API key cleared.');
-    }
+    function saveGeminiKey() { const v = document.getElementById('gemini-api-key-input').value.replace(/[^\x20-\x7E]/g, '').trim(); if (!v) return showToast('Paste API key first.'); geminiApiKey = v; persistAllState(false, true); loadGeminiKeyUI(); showToast('API key saved permanently.'); }
+    function clearGeminiKey() { geminiApiKey = ''; try { localStorage.removeItem(LEGACY_GEMINI_KEY); } catch {} persistAllState(false, true); loadGeminiKeyUI(); showToast('API key cleared.'); }
     function toggleApiKeyVisibility() { const i = document.getElementById('gemini-api-key-input'), b = document.getElementById('toggle-key-vis-btn'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Show' : 'Hide'; }
 
     function handleAIImageSelect(ev) { const f = ev.target.files[0]; ev.target.value = ''; if (f) processImageFile(f); }
@@ -1150,6 +985,42 @@
       b.textContent = msg;
     }
 
+    const sleepMs = ms => new Promise(res => setTimeout(res, ms));
+    function isGeminiBusyError(status, msg) {
+      if (status === 503 || status === 429) return true;
+      const m = String(msg || '').toLowerCase();
+      return m.includes('high demand') || m.includes('overloaded') || m.includes('unavailable') || m.includes('resource exhausted') || m.includes('try again');
+    }
+
+    async function callGeminiWithRetry(modelName, apiKey, payload, maxRetries, btnTextEl) {
+      const apiHost = 'generativelanguage' + '.googleapis.com';
+      const endpoint = 'https://' + apiHost + '/v1beta/models/' + modelName + ':generateContent?key=' + encodeURIComponent(apiKey.trim());
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        if (attempt > 0) {
+          setAIStatus('info', `Server busy (${modelName}), retrying automatically (${attempt}/${maxRetries})...`);
+          btnTextEl.textContent = `Retrying (${attempt}/${maxRetries})...`;
+          await sleepMs(3000);
+        }
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const rawBody = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawBody); } catch {}
+        if (res.ok) return { data, modelUsed: modelName };
+
+        const errMsg = data?.error?.message || `HTTP ${res.status} error`;
+        const busy = isGeminiBusyError(res.status, errMsg);
+        if (busy && attempt < maxRetries) continue;
+        const err = new Error(errMsg);
+        err.status = res.status;
+        err.isBusy = busy;
+        throw err;
+      }
+    }
+
     async function parseWithGemini() {
       const typed = document.getElementById('gemini-api-key-input').value.replace(/[^\x20-\x7E]/g, '').trim();
       if (typed && typed !== getStoredGeminiKey()) { geminiApiKey = typed; persistAllState(false, true); loadGeminiKeyUI(); }
@@ -1160,7 +1031,7 @@
 
       const btn = document.getElementById('ai-parse-btn'), icon = document.getElementById('ai-parse-icon'), spin = document.getElementById('ai-parse-spinner'), txt = document.getElementById('ai-parse-btn-text');
       btn.disabled = true; icon.classList.add('hidden'); spin.classList.remove('hidden'); txt.textContent = 'Analyzing...';
-      setAIStatus('info', 'Calling Gemini API & applying HKCAD CAD 407 rules...');
+      setAIStatus('info', 'Calling Gemini (gemini-3.5-flash-lite) & applying HKCAD CAD 407 rules...');
 
       let promptText = `Extract all flights or simulator sessions into ONLY a valid JSON array with keys:
 date (YYYY-MM-DD UTC), aircraftType (uppercase), registration (uppercase), picName, copilotName, capacity ("P1"|"P1 U/S"|"P2"|"P2X"|"P/UT"), isSim (boolean), depIcao (4-letter ICAO), offUtc (HH:MM 24h UTC), arrIcao (4-letter ICAO), onUtc (HH:MM 24h UTC), instTime ("HH:MM"), simTime ("HH:MM"), dayTO (int), dayLdg (int), nightTO (int), nightLdg (int), remarks (string).
@@ -1170,25 +1041,39 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
 
       const parts = [{ text: promptText }];
       if (aiImageBase64 && aiImageMime) parts.push({ inline_data: { mime_type: aiImageMime, data: aiImageBase64 } });
+      const payload = { contents: [{ parts: parts }], generationConfig: { responseMimeType: 'application/json' } };
 
-      const apiHost = 'generativelanguage' + '.googleapis.com';
-      const endpoint = 'https://' + apiHost + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey.trim());
+      const modelsToTry = [
+        { name: 'gemini-3.5-flash-lite', retries: 3 },
+        { name: 'gemini-2.5-flash-lite', retries: 1 },
+        { name: 'gemini-3.5-flash', retries: 1 }
+      ];
 
       try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { responseMimeType: 'application/json' } })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        const rawModelText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        let result = null, lastErr = null;
+        for (let idx = 0; idx < modelsToTry.length; idx++) {
+          const m = modelsToTry[idx];
+          if (idx > 0) {
+            setAIStatus('info', `Primary model still busy, falling back to ${m.name}...`);
+            txt.textContent = `Fallback: ${m.name}...`;
+          }
+          try {
+            result = await callGeminiWithRetry(m.name, apiKey, payload, m.retries, txt);
+            break;
+          } catch (err) {
+            lastErr = err;
+            // Fallback on busy/overloaded/503/429 or model-not-found (404)
+            if (idx < modelsToTry.length - 1 && (err.isBusy || err.status === 404)) continue;
+            throw err;
+          }
+        }
+        const rawModelText = result?.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         if (!rawModelText) throw new Error('Empty response from Gemini.');
         const arr = parseGeminiJSONArray(rawModelText);
         if (!Array.isArray(arr) || !arr.length) return setAIStatus('error', 'No flights extracted.');
         aiPreviewRows = arr.map((it, i) => normalizeAIParsedItem(it, i));
         renderAIPreviewTable();
-        setAIStatus('success', `Extracted ${aiPreviewRows.length} flight(s) with all 5 HKCAD rules applied.`);
+        setAIStatus('success', `Extracted ${aiPreviewRows.length} flight(s) via ${result.modelUsed} with all 5 HKCAD rules applied.`);
       } catch (err) {
         setAIStatus('error', `Gemini API Error: ${err.message}`);
       } finally {
@@ -1326,7 +1211,6 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       persistAllState(true, false); clearAIPreview(); switchMainTab('logbook'); showToast(`Added ${sel.length} flight(s) permanently!`);
     }
 
-    // Settings, Theme, Sample Data, JSON Backup
     function openSettingsModal() {
       document.getElementById('s-pilot-name').value = settings.pilotName || ''; document.getElementById('s-license-no').value = settings.licenseNo || '';
       const o = settings.opening;
@@ -1350,12 +1234,7 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
     }
     function toggleTheme() { settings.darkMode = !settings.darkMode; applyTheme(); persistAllState(false, true); }
     function applyTheme() { document.documentElement.classList.toggle('dark', settings.darkMode); document.getElementById('theme-icon-sun').classList.toggle('hidden', !settings.darkMode); document.getElementById('theme-icon-moon').classList.toggle('hidden', settings.darkMode); }
-    function clearAllData() {
-      if (!confirm('Delete ALL flight entries permanently from this device?')) return;
-      entries = [];
-      try { localStorage.removeItem(LEGACY_ENTRIES_KEY); } catch (e) {}
-      persistAllState(true, false); closeSettingsModal(); renderLogbook();
-    }
+    function clearAllData() { if (!confirm('Delete ALL flight entries permanently?')) return; entries = []; try { localStorage.removeItem(LEGACY_ENTRIES_KEY); } catch {} persistAllState(true, false); closeSettingsModal(); renderLogbook(); }
     function loadSampleData() {
       const s = [
         { date: '2026-11-04', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. C.Chan', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'RJTT', onUtc: '05:15', dayTO: 1, dayLdg: 1, nightTO: 0, nightLdg: 0, instTime: '03:40', remarks: 'Short-haul 100% -> P1(U/S)' },
@@ -1394,7 +1273,6 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       r.readAsText(f);
     }
 
-    // HKCAD CAD 407 A4 Landscape PDF Export (28 columns, P1(U/S) & P/UT, 1 Decimal Place Totals)
     function exportHKCADPDF() {
       if (!window.jspdf || !window.jspdf.jsPDF) return alert('PDF library unavailable offline without cache.');
       const { jsPDF } = window.jspdf;
