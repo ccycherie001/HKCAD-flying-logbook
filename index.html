@@ -12,9 +12,7 @@
   <link id="pwa-manifest" rel="manifest" href="" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { cad: { navy: '#0b1e3b' } } } } };
-  </script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { colors: { cad: { navy: '#0b1e3b' } } } } };</script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
   <style>
@@ -31,7 +29,6 @@
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
-  <!-- Header & Toolbar -->
   <header class="sticky top-0 z-30 bg-cad-navy text-white shadow-lg safe-top border-b border-slate-700/60">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
@@ -48,7 +45,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button onclick="openEntryModal()" class="min-h-[44px] px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm flex items-center gap-1.5 shadow">+ Log Flight</button>
+        <button onclick="openEntryModal()" class="min-h-[44px] px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow">+ Log Flight</button>
         <button onclick="exportHKCADPDF()" class="min-h-[44px] px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm shadow">Export HKCAD PDF</button>
         <button onclick="exportJSONBackup()" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-600">Export JSON Backup</button>
         <label class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-600 flex items-center cursor-pointer">
@@ -73,12 +70,13 @@
 
   <!-- TAB 1: LOGBOOK -->
   <main id="tab-logbook" class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 safe-bottom">
-    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2.5">
       <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Total Flight</div><div id="sum-total-flight" class="text-xl font-bold tabular-nums text-blue-700 dark:text-blue-400">0.0</div><div id="sum-sectors" class="text-[11px] text-slate-500">0 entries</div></div>
-      <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Total P1 (incl U/S)</div><div id="sum-p1" class="text-xl font-bold tabular-nums">0.0</div><div id="sum-p1-split" class="text-[11px] text-slate-500">D 0.0 / N 0.0</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Total P1</div><div id="sum-p1" class="text-xl font-bold tabular-nums">0.0</div><div id="sum-p1-split" class="text-[11px] text-slate-500">D 0.0 / N 0.0</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Total P1(U/S)</div><div id="sum-p1us" class="text-xl font-bold tabular-nums text-sky-700 dark:text-sky-400">0.0</div><div id="sum-p1us-split" class="text-[11px] text-slate-500">D 0.0 / N 0.0</div></div>
       <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Total P2</div><div id="sum-p2" class="text-xl font-bold tabular-nums">0.0</div><div id="sum-p2-split" class="text-[11px] text-slate-500">D 0.0 / N 0.0</div></div>
       <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Total P2X</div><div id="sum-p2x" class="text-xl font-bold tabular-nums">0.0</div><div id="sum-p2x-split" class="text-[11px] text-slate-500">D 0.0 / N 0.0</div></div>
-      <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Total Dual</div><div id="sum-dual" class="text-xl font-bold tabular-nums">0.0</div><div id="sum-dual-split" class="text-[11px] text-slate-500">D 0.0 / N 0.0</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Total P/UT</div><div id="sum-put" class="text-xl font-bold tabular-nums">0.0</div><div id="sum-put-split" class="text-[11px] text-slate-500">D 0.0 / N 0.0</div></div>
       <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Night Flying</div><div id="sum-night" class="text-xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">0.0</div><div id="sum-day" class="text-[11px] text-slate-500">Day: 0.0</div></div>
       <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Inst. / Sim.</div><div id="sum-inst" class="text-xl font-bold tabular-nums">0.0</div><div id="sum-sim" class="text-[11px] text-slate-500">Sim: 0.0</div></div>
       <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[11px] font-semibold uppercase text-slate-500">Takeoffs / Ldg</div><div id="sum-ldg" class="text-xl font-bold tabular-nums">0 / 0</div><div id="sum-to-night" class="text-[11px] text-slate-500">Night: 0 / 0</div></div>
@@ -88,7 +86,7 @@
       <div class="flex flex-wrap items-center gap-2 flex-1">
         <input id="search-input" type="search" placeholder="Search ICAO, Reg, Type, Crew, Remarks..." oninput="renderLogbook()" class="flex-1 min-w-[200px] max-w-sm min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         <select id="cap-filter" onchange="renderLogbook()" class="min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-          <option value="ALL">All Capacities</option><option value="P1">P1</option><option value="P1 U/S">P1 U/S</option><option value="P2">P2</option><option value="P2X">P2X</option><option value="P U/T">P U/T</option>
+          <option value="ALL">All Capacities</option><option value="P1">P1</option><option value="P1 U/S">P1 U/S</option><option value="P2">P2</option><option value="P2X">P2X</option><option value="P/UT">P/UT</option>
         </select>
         <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
           <button id="view-btn-table" onclick="setViewMode('table')" class="min-h-[36px] px-3 rounded-lg text-xs font-semibold">CAD 407 Table</button>
@@ -127,8 +125,8 @@
               <th colspan="2" class="px-2 py-1.5 border border-slate-700 text-center">Departure</th>
               <th colspan="2" class="px-2 py-1.5 border border-slate-700 text-center">Arrival</th>
               <th rowspan="2" class="px-2 py-2 border border-slate-700 text-center bg-slate-900">Credited<br/>Hours</th>
-              <th colspan="4" class="px-2 py-1.5 border border-slate-700 text-center bg-sky-950/60">Day Flying</th>
-              <th colspan="4" class="px-2 py-1.5 border border-slate-700 text-center bg-indigo-950/70">Night Flying</th>
+              <th colspan="5" class="px-2 py-1.5 border border-slate-700 text-center bg-sky-950/60">Day Flying</th>
+              <th colspan="5" class="px-2 py-1.5 border border-slate-700 text-center bg-indigo-950/70">Night Flying</th>
               <th rowspan="2" class="px-2 py-2 border border-slate-700 text-center">Inst.</th>
               <th rowspan="2" class="px-2 py-2 border border-slate-700 text-center">Sim.</th>
               <th colspan="2" class="px-2 py-1.5 border border-slate-700 text-center">Day</th>
@@ -141,8 +139,8 @@
               <th class="px-2 py-1.5 border border-slate-600 text-left">PIC Name</th><th class="px-2 py-1.5 border border-slate-600 text-left">Co-Pilot / Stu</th>
               <th class="px-2 py-1.5 border border-slate-600 text-center">ICAO</th><th class="px-2 py-1.5 border border-slate-600 text-center">Off UTC</th>
               <th class="px-2 py-1.5 border border-slate-600 text-center">ICAO</th><th class="px-2 py-1.5 border border-slate-600 text-center">On UTC</th>
-              <th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">P1</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">P2</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">P2X</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">Dual</th>
-              <th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">P1</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">P2</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">P2X</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">Dual</th>
+              <th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">P1</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">P1(U/S)</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">P2</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">P2X</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-sky-950/40">P/UT</th>
+              <th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">P1</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">P1(U/S)</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">P2</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">P2X</th><th class="px-2 py-1.5 border border-slate-600 text-center bg-indigo-950/50">P/UT</th>
               <th class="px-2 py-1.5 border border-slate-600 text-center">T/O</th><th class="px-2 py-1.5 border border-slate-600 text-center">Ldg</th>
               <th class="px-2 py-1.5 border border-slate-600 text-center">T/O</th><th class="px-2 py-1.5 border border-slate-600 text-center">Ldg</th>
             </tr>
@@ -165,7 +163,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-bold">Google Gemini API Key</h2>
-          <p class="text-xs text-slate-500">Saved locally only. Auto-applies HKCAD TO/Ldg capacity, Regional Block Credit, HK UTC Day/Night overlap &amp; 0.1 hr table.</p>
+          <p class="text-xs text-slate-500">Saved locally only. Auto-applies HKCAD TO/Ldg capacity (P1 U/S vs P2), Regional Credit, HK UTC Day/Night overlap &amp; 0.1 hr table.</p>
         </div>
         <span id="gemini-key-status" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600">No Key Saved</span>
       </div>
@@ -258,8 +256,8 @@
               <th class="p-2 border border-slate-300 dark:border-slate-700">Date</th><th class="p-2 border border-slate-300 dark:border-slate-700">Type</th><th class="p-2 border border-slate-300 dark:border-slate-700">Reg.</th>
               <th class="p-2 border border-slate-300 dark:border-slate-700">PIC</th><th class="p-2 border border-slate-300 dark:border-slate-700">Co-Pilot</th><th class="p-2 border border-slate-300 dark:border-slate-700">Cap</th><th class="p-2 border border-slate-300 dark:border-slate-700">Sim</th>
               <th class="p-2 border border-slate-300 dark:border-slate-700">Dep</th><th class="p-2 border border-slate-300 dark:border-slate-700">Off</th><th class="p-2 border border-slate-300 dark:border-slate-700">Arr</th><th class="p-2 border border-slate-300 dark:border-slate-700">On</th><th class="p-2 border border-slate-300 dark:border-slate-700">Raw/Cred</th>
-              <th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D P1</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D P2</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D P2X</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D Dual</th>
-              <th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N P1</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N P2</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N P2X</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N Dual</th>
+              <th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D P1</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D P1(U/S)</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D P2</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D P2X</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-sky-50 dark:bg-sky-950/30">D P/UT</th>
+              <th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N P1</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N P1(U/S)</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N P2</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N P2X</th><th class="p-2 border border-slate-300 dark:border-slate-700 bg-indigo-50 dark:bg-indigo-950/30">N P/UT</th>
               <th class="p-2 border border-slate-300 dark:border-slate-700">Inst</th><th class="p-2 border border-slate-300 dark:border-slate-700">Sim</th>
               <th class="p-2 border border-slate-300 dark:border-slate-700">D TO</th><th class="p-2 border border-slate-300 dark:border-slate-700">D Ldg</th><th class="p-2 border border-slate-300 dark:border-slate-700">N TO</th><th class="p-2 border border-slate-300 dark:border-slate-700">N Ldg</th>
               <th class="p-2 border border-slate-300 dark:border-slate-700">Remarks</th><th class="p-2 border border-slate-300 dark:border-slate-700">Del</th>
@@ -274,7 +272,7 @@
   <!-- Entry Modal -->
   <div id="entry-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-white dark:bg-slate-900 w-full sm:max-w-3xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden safe-bottom">
+      <div class="bg-white dark:bg-slate-900 w-full sm:max-w-4xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden safe-bottom">
         <div class="px-5 py-4 bg-cad-navy text-white flex items-center justify-between">
           <div>
             <h2 id="modal-title" class="text-base sm:text-lg font-bold">Log New Flight / Simulator</h2>
@@ -313,7 +311,7 @@
               <button type="button" data-cap="P1 U/S" onclick="selectCapacity('P1 U/S')" class="cap-btn min-h-[44px] rounded-xl text-xs sm:text-sm font-bold border">P1 U/S</button>
               <button type="button" data-cap="P2" onclick="selectCapacity('P2')" class="cap-btn min-h-[44px] rounded-xl text-xs sm:text-sm font-bold border">P2</button>
               <button type="button" data-cap="P2X" onclick="selectCapacity('P2X')" class="cap-btn min-h-[44px] rounded-xl text-xs sm:text-sm font-bold border">P2X</button>
-              <button type="button" data-cap="P U/T" onclick="selectCapacity('P U/T')" class="cap-btn min-h-[44px] rounded-xl text-xs sm:text-sm font-bold border">P U/T</button>
+              <button type="button" data-cap="P/UT" onclick="selectCapacity('P/UT')" class="cap-btn min-h-[44px] rounded-xl text-xs sm:text-sm font-bold border">P/UT</button>
             </div>
             <input type="hidden" id="f-cap" value="P1" />
           </div>
@@ -336,20 +334,22 @@
           <div id="flight-hours-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/60 space-y-2">
               <div class="flex justify-between"><span class="text-xs font-bold uppercase text-sky-800 dark:text-sky-300">Day Flying (0.0)</span><button type="button" onclick="fillAllToDay()" class="text-[11px] font-semibold underline">All Day</button></div>
-              <div class="grid grid-cols-4 gap-2">
-                <div><label class="block text-[11px] mb-1">P1</label><input id="f-day-p1" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[11px] mb-1">P2</label><input id="f-day-p2" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[11px] mb-1">P2X</label><input id="f-day-p2x" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[11px] mb-1">Dual</label><input id="f-day-dual" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <div><label class="block text-[10px] mb-1">P1</label><input id="f-day-p1" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P1(U/S)</label><input id="f-day-p1us" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P2</label><input id="f-day-p2" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P2X</label><input id="f-day-p2x" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P/UT</label><input id="f-day-put" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               </div>
             </div>
             <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/60 space-y-2">
               <div class="flex justify-between"><span class="text-xs font-bold uppercase text-indigo-800 dark:text-indigo-300">Night Flying (0.0)</span><button type="button" onclick="fillAllToNight()" class="text-[11px] font-semibold underline">All Night</button></div>
-              <div class="grid grid-cols-4 gap-2">
-                <div><label class="block text-[11px] mb-1">P1</label><input id="f-night-p1" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[11px] mb-1">P2</label><input id="f-night-p2" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[11px] mb-1">P2X</label><input id="f-night-p2x" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-                <div><label class="block text-[11px] mb-1">Dual</label><input id="f-night-dual" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <div><label class="block text-[10px] mb-1">P1</label><input id="f-night-p1" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P1(U/S)</label><input id="f-night-p1us" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P2</label><input id="f-night-p2" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P2X</label><input id="f-night-p2x" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+                <div><label class="block text-[10px] mb-1">P/UT</label><input id="f-night-put" type="number" step="0.1" min="0" inputmode="decimal" value="0.0" onblur="normalizeDecimalField(this); updateValidationBanner();" class="w-full min-h-[42px] px-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               </div>
             </div>
           </div>
@@ -390,14 +390,16 @@
             <h3 class="text-xs font-bold uppercase text-slate-500 mb-2">Brought Forward Totals (Decimal Hours)</h3>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
               <div><label class="block text-[11px] mb-1">Day P1</label><input id="ob-day-p1" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+              <div><label class="block text-[11px] mb-1">Day P1(U/S)</label><input id="ob-day-p1us" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               <div><label class="block text-[11px] mb-1">Day P2</label><input id="ob-day-p2" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               <div><label class="block text-[11px] mb-1">Day P2X</label><input id="ob-day-p2x" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Day Dual</label><input id="ob-day-dual" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Inst.</label><input id="ob-inst" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+              <div><label class="block text-[11px] mb-1">Day P/UT</label><input id="ob-day-put" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               <div><label class="block text-[11px] mb-1">Night P1</label><input id="ob-night-p1" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+              <div><label class="block text-[11px] mb-1">Night P1(U/S)</label><input id="ob-night-p1us" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               <div><label class="block text-[11px] mb-1">Night P2</label><input id="ob-night-p2" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               <div><label class="block text-[11px] mb-1">Night P2X</label><input id="ob-night-p2x" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
-              <div><label class="block text-[11px] mb-1">Night Dual</label><input id="ob-night-dual" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+              <div><label class="block text-[11px] mb-1">Night P/UT</label><input id="ob-night-put" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
+              <div><label class="block text-[11px] mb-1">Inst.</label><input id="ob-inst" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               <div><label class="block text-[11px] mb-1">Sim.</label><input id="ob-sim" type="number" step="0.1" min="0" value="0.0" onblur="normalizeDecimalField(this)" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               <div><label class="block text-[11px] mb-1">Day T/O</label><input id="ob-day-to" type="number" min="0" value="0" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
               <div><label class="block text-[11px] mb-1">Day Ldg</label><input id="ob-day-ldg" type="number" min="0" value="0" class="w-full min-h-[40px] px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono text-center" /></div>
@@ -444,14 +446,13 @@
     const ROWS_PER_PAGE = 14;
 
     let entries = [];
-    let settings = { schemaVersion: 2, pilotName: '', licenseNo: '', darkMode: false, viewMode: window.innerWidth < 768 ? 'cards' : 'table', opening: createZeroTotals() };
+    let settings = { schemaVersion: 3, pilotName: '', licenseNo: '', darkMode: false, viewMode: window.innerWidth < 768 ? 'cards' : 'table', opening: createZeroTotals() };
     let currentPage = 1, activeTab = 'logbook', aiImageBase64 = null, aiImageMime = null, aiPreviewRows = [];
 
     function createZeroTotals() {
-      return { block: 0, dayP1: 0, dayP2: 0, dayP2X: 0, dayDual: 0, nightP1: 0, nightP2: 0, nightP2X: 0, nightDual: 0, inst: 0, sim: 0, dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0 };
+      return { block: 0, dayP1: 0, dayP1US: 0, dayP2: 0, dayP2X: 0, dayPUT: 0, nightP1: 0, nightP1US: 0, nightP2: 0, nightP2X: 0, nightPUT: 0, inst: 0, sim: 0, dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0 };
     }
     function round1(v) { return Math.round((Number(v) || 0) * 10) / 10; }
-    // Rule 4: Exact Minute-to-Decimal Hour Conversion (0.1 = 1-6 mins Table)
     function minutesToHKCADDecimal(mins) {
       const m = Math.max(0, Math.round(mins || 0));
       return round1(Math.floor(m / 60) + (m % 60 === 0 ? 0 : Math.ceil((m % 60) / 6) / 10));
@@ -464,33 +465,45 @@
       const n = parseFloat(s); return (isNaN(n) || n < 0) ? 0 : round1(n);
     }
     function normalizeDecimalField(el) { el.value = parseDecimalInput(el.value).toFixed(1); }
+    function normalizeCapacityName(cap) { return (cap === 'P U/T' || cap === 'Dual') ? 'P/UT' : (cap || 'P1'); }
 
-    function migrateLegacyEntry(e) {
+    function migrateEntry(e) {
+      const cap = normalizeCapacityName(e.capacity);
       if (e && e.unit === 'decimal') {
-        return { ...e, blockHours: round1(e.blockHours !== undefined ? e.blockHours : sumDayNightDec(e)), dayP1: round1(e.dayP1), dayP2: round1(e.dayP2), dayP2X: round1(e.dayP2X), dayDual: round1(e.dayDual), nightP1: round1(e.nightP1), nightP2: round1(e.nightP2), nightP2X: round1(e.nightP2X), nightDual: round1(e.nightDual), instHours: round1(e.instHours || 0), simHours: round1(e.simHours || 0) };
+        let d1 = round1(e.dayP1), d1us = round1(e.dayP1US || 0), d2 = round1(e.dayP2), dx = round1(e.dayP2X), dp = round1(e.dayPUT !== undefined ? e.dayPUT : (e.dayDual || 0));
+        let n1 = round1(e.nightP1), n1us = round1(e.nightP1US || 0), n2 = round1(e.nightP2), nx = round1(e.nightP2X), np = round1(e.nightPUT !== undefined ? e.nightPUT : (e.nightDual || 0));
+        if (e.dayP1US === undefined && e.nightP1US === undefined && cap === 'P1 U/S' && (d1 > 0 || n1 > 0)) { d1us = d1; n1us = n1; d1 = 0; n1 = 0; }
+        const obj = { ...e, capacity: cap, dayP1: d1, dayP1US: d1us, dayP2: d2, dayP2X: dx, dayPUT: dp, nightP1: n1, nightP1US: n1us, nightP2: n2, nightP2X: nx, nightPUT: np, instHours: round1(e.instHours || 0), simHours: round1(e.simHours || 0) };
+        obj.blockHours = e.isSim ? 0 : sumDayNightDec(obj);
+        return obj;
       }
-      const d1 = minutesToHKCADDecimal(e.dayP1), d2 = minutesToHKCADDecimal(e.dayP2), dx = minutesToHKCADDecimal(e.dayP2X), dd = minutesToHKCADDecimal(e.dayDual);
-      const n1 = minutesToHKCADDecimal(e.nightP1), n2 = minutesToHKCADDecimal(e.nightP2), nx = minutesToHKCADDecimal(e.nightP2X), nd = minutesToHKCADDecimal(e.nightDual);
-      return { ...e, unit: 'decimal', rawBlockMins: e.rawBlockMins !== undefined ? e.rawBlockMins : (e.blockMins || 0), blockHours: e.isSim ? 0 : round1(d1+d2+dx+dd+n1+n2+nx+nd), dayP1: d1, dayP2: d2, dayP2X: dx, dayDual: dd, nightP1: n1, nightP2: n2, nightP2X: nx, nightDual: nd, instHours: minutesToHKCADDecimal(e.instMins || 0), simHours: minutesToHKCADDecimal(e.simMins || 0) };
+      let d1 = minutesToHKCADDecimal(e.dayP1), d1us = minutesToHKCADDecimal(e.dayP1US || 0), d2 = minutesToHKCADDecimal(e.dayP2), dx = minutesToHKCADDecimal(e.dayP2X), dp = minutesToHKCADDecimal(e.dayPUT !== undefined ? e.dayPUT : (e.dayDual || 0));
+      let n1 = minutesToHKCADDecimal(e.nightP1), n1us = minutesToHKCADDecimal(e.nightP1US || 0), n2 = minutesToHKCADDecimal(e.nightP2), nx = minutesToHKCADDecimal(e.nightP2X), np = minutesToHKCADDecimal(e.nightPUT !== undefined ? e.nightPUT : (e.nightDual || 0));
+      if (e.dayP1US === undefined && e.nightP1US === undefined && cap === 'P1 U/S' && (d1 > 0 || n1 > 0)) { d1us = d1; n1us = n1; d1 = 0; n1 = 0; }
+      return { ...e, unit: 'decimal', capacity: cap, rawBlockMins: e.rawBlockMins !== undefined ? e.rawBlockMins : (e.blockMins || 0), blockHours: e.isSim ? 0 : round1(d1+d1us+d2+dx+dp+n1+n1us+n2+nx+np), dayP1: d1, dayP1US: d1us, dayP2: d2, dayP2X: dx, dayPUT: dp, nightP1: n1, nightP1US: n1us, nightP2: n2, nightP2X: nx, nightPUT: np, instHours: minutesToHKCADDecimal(e.instMins || 0), simHours: minutesToHKCADDecimal(e.simMins || 0) };
     }
-    function migrateLegacyOpening(op, ver) {
+    function migrateOpening(op, ver) {
       const o = { ...createZeroTotals(), ...(op || {}) };
-      const conv = (ver || 1) >= 2 ? v => round1(v) : v => minutesToHKCADDecimal(v);
-      const r = { dayP1: conv(o.dayP1), dayP2: conv(o.dayP2), dayP2X: conv(o.dayP2X), dayDual: conv(o.dayDual), nightP1: conv(o.nightP1), nightP2: conv(o.nightP2), nightP2X: conv(o.nightP2X), nightDual: conv(o.nightDual), inst: conv(o.inst), sim: conv(o.sim), dayTO: +o.dayTO || 0, dayLdg: +o.dayLdg || 0, nightTO: +o.nightTO || 0, nightLdg: +o.nightLdg || 0 };
+      const c = (ver || 1) >= 2 ? v => round1(v) : v => minutesToHKCADDecimal(v);
+      const r = {
+        dayP1: c(o.dayP1), dayP1US: c(o.dayP1US || 0), dayP2: c(o.dayP2), dayP2X: c(o.dayP2X), dayPUT: c(o.dayPUT !== undefined ? o.dayPUT : (o.dayDual || 0)),
+        nightP1: c(o.nightP1), nightP1US: c(o.nightP1US || 0), nightP2: c(o.nightP2), nightP2X: c(o.nightP2X), nightPUT: c(o.nightPUT !== undefined ? o.nightPUT : (o.nightDual || 0)),
+        inst: c(o.inst), sim: c(o.sim), dayTO: +o.dayTO || 0, dayLdg: +o.dayLdg || 0, nightTO: +o.nightTO || 0, nightLdg: +o.nightLdg || 0
+      };
       r.block = sumDayNightDec(r); return r;
     }
 
     function loadState() {
       try {
         const re = localStorage.getItem(STORAGE_KEY_ENTRIES);
-        if (re) { const p = JSON.parse(re); if (Array.isArray(p)) entries = p.map(migrateLegacyEntry); }
+        if (re) { const p = JSON.parse(re); if (Array.isArray(p)) entries = p.map(migrateEntry); }
         const rs = localStorage.getItem(STORAGE_KEY_SETTINGS);
-        if (rs) { const ps = JSON.parse(rs); settings = { ...settings, ...ps, schemaVersion: 2, opening: migrateLegacyOpening(ps.opening, ps.schemaVersion) }; }
+        if (rs) { const ps = JSON.parse(rs); settings = { ...settings, ...ps, schemaVersion: 3, opening: migrateOpening(ps.opening, ps.schemaVersion) }; }
       } catch (e) {}
       applyTheme(); updatePilotSubtitle(); loadGeminiKeyUI();
     }
     function persistEntries() { localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries)); }
-    function persistSettings() { settings.schemaVersion = 2; localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); updatePilotSubtitle(); }
+    function persistSettings() { settings.schemaVersion = 3; localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); updatePilotSubtitle(); }
     function updatePilotSubtitle() {
       const p = [];
       if (settings.pilotName) p.push(settings.pilotName);
@@ -538,13 +551,12 @@
     function formatMinutes(m) { const t = Math.max(0, Math.round(m || 0)); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }
     function formatClock(m) { return (m === null || m === undefined) ? '' : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
     function calculateBlockMinutes(off, on) { return (off === null || on === null) ? 0 : (on >= off ? on - off : (1440 - off) + on); }
-    function sumDayNightDec(o) { return round1((o.dayP1||0)+(o.dayP2||0)+(o.dayP2X||0)+(o.dayDual||0)+(o.nightP1||0)+(o.nightP2||0)+(o.nightP2X||0)+(o.nightDual||0)); }
+    function sumDayNightDec(o) { return round1((o.dayP1||0)+(o.dayP1US||0)+(o.dayP2||0)+(o.dayP2X||0)+(o.dayPUT||0)+(o.nightP1||0)+(o.nightP1US||0)+(o.nightP2||0)+(o.nightP2X||0)+(o.nightPUT||0)); }
     function normalizeClockField(el) { const m = parseClockToMinutes(el.value); if (m !== null) el.value = formatClock(m); }
 
     // Rule 2: Regional Credited Block-Time Formula
     function getHKCADSectorInfo(depIcao, arrIcao) {
-      const dep = String(depIcao || '').trim().toUpperCase();
-      const arr = String(arrIcao || '').trim().toUpperCase();
+      const dep = String(depIcao || '').trim().toUpperCase(), arr = String(arrIcao || '').trim().toUpperCase();
       const sector = (arr === 'VHHH' && dep && dep !== 'VHHH') ? dep : (arr || dep);
       if (!sector) return { sector: '', haulType: 'Short-Haul (100%)' };
       if (sector === 'YPPH' || ((sector.startsWith('V') || sector.startsWith('R') || sector.startsWith('Z') || sector.startsWith('W') || sector.startsWith('O')) && sector !== 'OMDB')) {
@@ -583,8 +595,7 @@
     // Combined Rules 1–4 Calculator
     function computeHKCADFlightMetrics({ depIcao, arrIcao, offMins, onMins, dayTO, dayLdg, nightTO, nightLdg, isSim, capacityOverride }) {
       const totalTO = (dayTO || 0) + (nightTO || 0), totalLdg = (dayLdg || 0) + (nightLdg || 0);
-      // Rule 1: TO/Ldg Capacity Assignment
-      let capacity = capacityOverride || (isSim ? 'P U/T' : ((totalTO > 0 || totalLdg > 0) ? 'P1 U/S' : 'P2'));
+      let capacity = capacityOverride ? normalizeCapacityName(capacityOverride) : (isSim ? 'P/UT' : ((totalTO > 0 || totalLdg > 0) ? 'P1 U/S' : 'P2'));
       const rawBlockMins = (offMins !== null && onMins !== null) ? calculateBlockMinutes(offMins, onMins) : 0;
       if (isSim || rawBlockMins <= 0) return { capacity, rawBlockMins, dayDec: 0, nightDec: 0, totalDec: 0, haulType: isSim ? 'Simulator' : '' };
 
@@ -603,12 +614,14 @@
       return sorted.filter(e => (cap === 'ALL' || e.capacity === cap) && (!q || [e.date, e.aircraftType, e.registration, e.picName, e.copilotName, e.capacity, e.depIcao, e.arrIcao, e.remarks].join(' ').toLowerCase().includes(q)));
     }
     function addEntryToTotals(t, e) {
-      t.block = round1(t.block + (e.blockHours || 0)); t.dayP1 = round1(t.dayP1 + (e.dayP1 || 0)); t.dayP2 = round1(t.dayP2 + (e.dayP2 || 0)); t.dayP2X = round1(t.dayP2X + (e.dayP2X || 0)); t.dayDual = round1(t.dayDual + (e.dayDual || 0));
-      t.nightP1 = round1(t.nightP1 + (e.nightP1 || 0)); t.nightP2 = round1(t.nightP2 + (e.nightP2 || 0)); t.nightP2X = round1(t.nightP2X + (e.nightP2X || 0)); t.nightDual = round1(t.nightDual + (e.nightDual || 0));
-      t.inst = round1(t.inst + (e.instHours || 0)); t.sim = round1(t.sim + (e.simHours || 0)); t.dayTO += e.dayTO || 0; t.dayLdg += e.dayLdg || 0; t.nightTO += e.nightTO || 0; t.nightLdg += e.nightLdg || 0;
+      t.block = round1(t.block + (e.blockHours || 0));
+      t.dayP1 = round1(t.dayP1 + (e.dayP1 || 0)); t.dayP1US = round1(t.dayP1US + (e.dayP1US || 0)); t.dayP2 = round1(t.dayP2 + (e.dayP2 || 0)); t.dayP2X = round1(t.dayP2X + (e.dayP2X || 0)); t.dayPUT = round1(t.dayPUT + (e.dayPUT || 0));
+      t.nightP1 = round1(t.nightP1 + (e.nightP1 || 0)); t.nightP1US = round1(t.nightP1US + (e.nightP1US || 0)); t.nightP2 = round1(t.nightP2 + (e.nightP2 || 0)); t.nightP2X = round1(t.nightP2X + (e.nightP2X || 0)); t.nightPUT = round1(t.nightPUT + (e.nightPUT || 0));
+      t.inst = round1(t.inst + (e.instHours || 0)); t.sim = round1(t.sim + (e.simHours || 0));
+      t.dayTO += e.dayTO || 0; t.dayLdg += e.dayLdg || 0; t.nightTO += e.nightTO || 0; t.nightLdg += e.nightLdg || 0;
     }
     function addTotals(t, s) {
-      ['block','dayP1','dayP2','dayP2X','dayDual','nightP1','nightP2','nightP2X','nightDual','inst','sim'].forEach(k => t[k] = round1(t[k] + (s[k] || 0)));
+      ['block','dayP1','dayP1US','dayP2','dayP2X','dayPUT','nightP1','nightP1US','nightP2','nightP2X','nightPUT','inst','sim'].forEach(k => t[k] = round1(t[k] + (s[k] || 0)));
       ['dayTO','dayLdg','nightTO','nightLdg'].forEach(k => t[k] += (s[k] || 0));
     }
 
@@ -619,14 +632,16 @@
       document.getElementById('sum-sectors').textContent = `${sorted.length} ${sorted.length === 1 ? 'entry' : 'entries'}`;
       document.getElementById('sum-p1').textContent = formatDec(grand.dayP1 + grand.nightP1);
       document.getElementById('sum-p1-split').textContent = `D ${formatDec(grand.dayP1)} / N ${formatDec(grand.nightP1)}`;
+      document.getElementById('sum-p1us').textContent = formatDec(grand.dayP1US + grand.nightP1US);
+      document.getElementById('sum-p1us-split').textContent = `D ${formatDec(grand.dayP1US)} / N ${formatDec(grand.nightP1US)}`;
       document.getElementById('sum-p2').textContent = formatDec(grand.dayP2 + grand.nightP2);
       document.getElementById('sum-p2-split').textContent = `D ${formatDec(grand.dayP2)} / N ${formatDec(grand.nightP2)}`;
       document.getElementById('sum-p2x').textContent = formatDec(grand.dayP2X + grand.nightP2X);
       document.getElementById('sum-p2x-split').textContent = `D ${formatDec(grand.dayP2X)} / N ${formatDec(grand.nightP2X)}`;
-      document.getElementById('sum-dual').textContent = formatDec(grand.dayDual + grand.nightDual);
-      document.getElementById('sum-dual-split').textContent = `D ${formatDec(grand.dayDual)} / N ${formatDec(grand.nightDual)}`;
-      document.getElementById('sum-night').textContent = formatDec(grand.nightP1 + grand.nightP2 + grand.nightP2X + grand.nightDual);
-      document.getElementById('sum-day').textContent = `Day: ${formatDec(grand.dayP1 + grand.dayP2 + grand.dayP2X + grand.dayDual)}`;
+      document.getElementById('sum-put').textContent = formatDec(grand.dayPUT + grand.nightPUT);
+      document.getElementById('sum-put-split').textContent = `D ${formatDec(grand.dayPUT)} / N ${formatDec(grand.nightPUT)}`;
+      document.getElementById('sum-night').textContent = formatDec(grand.nightP1 + grand.nightP1US + grand.nightP2 + grand.nightP2X + grand.nightPUT);
+      document.getElementById('sum-day').textContent = `Day: ${formatDec(grand.dayP1 + grand.dayP1US + grand.dayP2 + grand.dayP2X + grand.dayPUT)}`;
       document.getElementById('sum-inst').textContent = formatDec(grand.inst);
       document.getElementById('sum-sim').textContent = `Sim: ${formatDec(grand.sim)}`;
       document.getElementById('sum-ldg').textContent = `${grand.dayTO + grand.nightTO} / ${grand.dayLdg + grand.nightLdg}`;
@@ -656,7 +671,7 @@
 
     function renderTableView(rows, pt, bf, cf, isFiltered) {
       const tbody = document.getElementById('cad-table-body'), tfoot = document.getElementById('cad-table-foot');
-      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="27" class="py-8 text-center text-slate-500">No matching entries.</td></tr>'; tfoot.innerHTML = ''; return; }
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="29" class="py-8 text-center text-slate-500">No matching entries.</td></tr>'; tfoot.innerHTML = ''; return; }
       tbody.innerHTML = rows.map(e => {
         const ro = (!e.isSim && e.onMins !== null && e.offMins !== null && e.onMins < e.offMins) ? '<span class="ml-1 text-[9px] px-1 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">+1d</span>' : '';
         const cap = e.isSim ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">SIM</span>' : escapeHtml(e.capacity);
@@ -673,13 +688,15 @@
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center font-mono">${formatClock(e.onMins)}${ro}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center font-bold bg-slate-50 dark:bg-slate-800/50">${e.isSim ? '—' : formatDec(e.blockHours)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-sky-800 dark:text-sky-300">${formatDec(e.dayP1, true)}</td>
+          <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-sky-800 dark:text-sky-300 font-medium">${formatDec(e.dayP1US, true)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-sky-800 dark:text-sky-300">${formatDec(e.dayP2, true)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-sky-800 dark:text-sky-300">${formatDec(e.dayP2X, true)}</td>
-          <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-sky-800 dark:text-sky-300">${formatDec(e.dayDual, true)}</td>
+          <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-sky-800 dark:text-sky-300">${formatDec(e.dayPUT, true)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-indigo-700 dark:text-indigo-300">${formatDec(e.nightP1, true)}</td>
+          <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-indigo-700 dark:text-indigo-300 font-medium">${formatDec(e.nightP1US, true)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-indigo-700 dark:text-indigo-300">${formatDec(e.nightP2, true)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-indigo-700 dark:text-indigo-300">${formatDec(e.nightP2X, true)}</td>
-          <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-indigo-700 dark:text-indigo-300">${formatDec(e.nightDual, true)}</td>
+          <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center text-indigo-700 dark:text-indigo-300">${formatDec(e.nightPUT, true)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center">${formatDec(e.instHours, true)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center font-semibold text-amber-700 dark:text-amber-300">${formatDec(e.simHours, true)}</td>
           <td class="px-2 py-2 border border-slate-200 dark:border-slate-800 text-center">${e.dayTO || ''}</td>
@@ -690,7 +707,7 @@
           <td class="px-2 py-1.5 border border-slate-200 dark:border-slate-800 text-center"><button onclick="openEntryModal('${e.id}')" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-blue-600 font-semibold mr-1">Edit</button><button onclick="deleteEntry('${e.id}')" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-rose-600 font-semibold">&times;</button></td>
         </tr>`;
       }).join('');
-      const tr = (lbl, t, cls) => `<tr class="${cls}"><td colspan="10" class="px-3 py-2 border border-slate-300 dark:border-slate-700 text-right uppercase text-[11px]">${lbl}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.block)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayP1)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayP2)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayP2X)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayDual)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightP1)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightP2)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightP2X)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightDual)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.inst)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.sim)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${t.dayTO}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${t.dayLdg}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${t.nightTO}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${t.nightLdg}</td><td colspan="2" class="border border-slate-300 dark:border-slate-700"></td></tr>`;
+      const tr = (lbl, t, cls) => `<tr class="${cls}"><td colspan="10" class="px-3 py-2 border border-slate-300 dark:border-slate-700 text-right uppercase text-[11px]">${lbl}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.block)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayP1)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayP1US)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayP2)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayP2X)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.dayPUT)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightP1)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightP1US)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightP2)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightP2X)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.nightPUT)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.inst)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${formatDec(t.sim)}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${t.dayTO}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${t.dayLdg}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${t.nightTO}</td><td class="px-2 py-2 border border-slate-300 dark:border-slate-700 text-center">${t.nightLdg}</td><td colspan="2" class="border border-slate-300 dark:border-slate-700"></td></tr>`;
       tfoot.innerHTML = tr(`Page ${currentPage} Sub-Total`, pt, 'bg-slate-100 dark:bg-slate-800/80') + (isFiltered ? '' : tr('Brought Forward', bf, 'bg-slate-50 dark:bg-slate-900')) + tr(isFiltered ? 'Filtered Total' : 'Grand Total (Carried Forward)', cf, 'bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200');
     }
 
@@ -698,7 +715,7 @@
       const list = document.getElementById('cards-list');
       if (!rows.length) { list.innerHTML = '<div class="col-span-full py-8 text-center text-slate-500">No matching entries.</div>'; document.getElementById('mobile-page-summary').innerHTML = ''; return; }
       list.innerHTML = rows.map(e => {
-        const dSum = round1(e.dayP1 + e.dayP2 + e.dayP2X + e.dayDual), nSum = round1(e.nightP1 + e.nightP2 + e.nightP2X + e.nightDual);
+        const dSum = round1(e.dayP1 + e.dayP1US + e.dayP2 + e.dayP2X + e.dayPUT), nSum = round1(e.nightP1 + e.nightP1US + e.nightP2 + e.nightP2X + e.nightPUT);
         return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
           <div class="flex justify-between"><div><span class="text-xs font-bold text-slate-500">${escapeHtml(e.date)}</span> <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300">${e.isSim ? 'SIM' : escapeHtml(e.capacity)}</span><div class="text-base font-bold font-mono">${escapeHtml(e.depIcao)} ${formatClock(e.offMins)} → ${escapeHtml(e.arrIcao)} ${formatClock(e.onMins)}</div></div><div class="text-right"><div class="text-lg font-bold tabular-nums text-blue-600">${e.isSim ? formatDec(e.simHours) + ' SIM' : formatDec(e.blockHours)}</div><div class="text-xs font-mono text-slate-500">${escapeHtml(e.aircraftType)} • ${escapeHtml(e.registration)}</div></div></div>
           <div class="grid grid-cols-3 gap-2 text-xs bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl tabular-nums"><div><span class="text-slate-400 block text-[10px]">DAY / NIGHT</span><strong>${formatDec(dSum)} / ${formatDec(nSum)}</strong></div><div><span class="text-slate-400 block text-[10px]">INST / SIM</span><strong>${formatDec(e.instHours)} / ${formatDec(e.simHours)}</strong></div><div><span class="text-slate-400 block text-[10px]">T/O &amp; LDG</span><strong>${e.dayTO+e.nightTO} / ${e.dayLdg+e.nightLdg}</strong></div></div>
@@ -718,7 +735,16 @@
     function jumpToPage(v) { currentPage = parseInt(v, 10) || 1; renderLogbook(); }
     function setViewMode(m) { settings.viewMode = m; persistSettings(); renderLogbook(); }
 
-    // Entry Modal
+    const HOUR_INPUT_IDS = ['f-day-p1','f-day-p1us','f-day-p2','f-day-p2x','f-day-put','f-night-p1','f-night-p1us','f-night-p2','f-night-p2x','f-night-put'];
+    function getCapacityColumnSuffix(cap) {
+      const c = normalizeCapacityName(cap);
+      if (c === 'P1') return 'p1';
+      if (c === 'P1 U/S') return 'p1us';
+      if (c === 'P2') return 'p2';
+      if (c === 'P2X') return 'p2x';
+      return 'put';
+    }
+
     function openEntryModal(editId = null) {
       const form = document.getElementById('flight-form'); form.reset();
       if (editId) {
@@ -736,10 +762,10 @@
         document.getElementById('f-off').value = formatClock(e.offMins);
         document.getElementById('f-arr-icao').value = e.arrIcao;
         document.getElementById('f-on').value = formatClock(e.onMins);
-        document.getElementById('f-day-p1').value = formatDec(e.dayP1); document.getElementById('f-day-p2').value = formatDec(e.dayP2);
-        document.getElementById('f-day-p2x').value = formatDec(e.dayP2X); document.getElementById('f-day-dual').value = formatDec(e.dayDual);
-        document.getElementById('f-night-p1').value = formatDec(e.nightP1); document.getElementById('f-night-p2').value = formatDec(e.nightP2);
-        document.getElementById('f-night-p2x').value = formatDec(e.nightP2X); document.getElementById('f-night-dual').value = formatDec(e.nightDual);
+        document.getElementById('f-day-p1').value = formatDec(e.dayP1); document.getElementById('f-day-p1us').value = formatDec(e.dayP1US);
+        document.getElementById('f-day-p2').value = formatDec(e.dayP2); document.getElementById('f-day-p2x').value = formatDec(e.dayP2X); document.getElementById('f-day-put').value = formatDec(e.dayPUT);
+        document.getElementById('f-night-p1').value = formatDec(e.nightP1); document.getElementById('f-night-p1us').value = formatDec(e.nightP1US);
+        document.getElementById('f-night-p2').value = formatDec(e.nightP2); document.getElementById('f-night-p2x').value = formatDec(e.nightP2X); document.getElementById('f-night-put').value = formatDec(e.nightPUT);
         document.getElementById('f-inst').value = formatDec(e.instHours); document.getElementById('f-sim').value = formatDec(e.simHours);
         document.getElementById('f-day-to').value = e.dayTO || 0; document.getElementById('f-day-ldg').value = e.dayLdg || 0;
         document.getElementById('f-night-to').value = e.nightTO || 0; document.getElementById('f-night-ldg').value = e.nightLdg || 0;
@@ -752,26 +778,26 @@
         const s = getSortedEntries();
         if (s.length) { const l = s[s.length - 1]; document.getElementById('f-type').value = l.aircraftType; document.getElementById('f-reg').value = l.registration; document.getElementById('f-dep-icao').value = l.arrIcao; selectCapacity(l.capacity, false); }
         else selectCapacity('P1', false);
-        ['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual','f-inst','f-sim'].forEach(id => document.getElementById(id).value = '0.0');
+        [...HOUR_INPUT_IDS, 'f-inst', 'f-sim'].forEach(id => document.getElementById(id).value = '0.0');
       }
       handleSimToggle(false); recalcBlockAndAutoFill(false);
       document.getElementById('entry-modal').classList.remove('hidden');
     }
     function closeEntryModal() { document.getElementById('entry-modal').classList.add('hidden'); }
-    function getCapacityColumnSuffix(cap) { return (cap === 'P1' || cap === 'P1 U/S') ? 'p1' : (cap === 'P2' ? 'p2' : (cap === 'P2X' ? 'p2x' : 'dual')); }
 
     function selectCapacity(cap, trigger = true) {
-      document.getElementById('f-cap').value = cap;
+      const c = normalizeCapacityName(cap);
+      document.getElementById('f-cap').value = c;
       document.querySelectorAll('.cap-btn').forEach(b => {
-        const on = b.dataset.cap === cap;
+        const on = b.dataset.cap === c;
         b.className = `cap-btn min-h-[44px] rounded-xl text-xs sm:text-sm font-bold border ${on ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}`;
       });
       if (trigger && !document.getElementById('f-is-sim').checked) {
-        const dSum = round1(['f-day-p1','f-day-p2','f-day-p2x','f-day-dual'].reduce((a,id) => a + parseDecimalInput(document.getElementById(id).value), 0));
-        const nSum = round1(['f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].reduce((a,id) => a + parseDecimalInput(document.getElementById(id).value), 0));
+        const dSum = round1(['f-day-p1','f-day-p1us','f-day-p2','f-day-p2x','f-day-put'].reduce((a,id) => a + parseDecimalInput(document.getElementById(id).value), 0));
+        const nSum = round1(['f-night-p1','f-night-p1us','f-night-p2','f-night-p2x','f-night-put'].reduce((a,id) => a + parseDecimalInput(document.getElementById(id).value), 0));
         if (dSum + nSum > 0) {
-          ['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].forEach(id => document.getElementById(id).value = '0.0');
-          const s = getCapacityColumnSuffix(cap);
+          HOUR_INPUT_IDS.forEach(id => document.getElementById(id).value = '0.0');
+          const s = getCapacityColumnSuffix(c);
           document.getElementById(`f-day-${s}`).value = dSum.toFixed(1);
           document.getElementById(`f-night-${s}`).value = nSum.toFixed(1);
           updateValidationBanner();
@@ -782,14 +808,12 @@
     function handleSimToggle(autoFill = true) {
       const sim = document.getElementById('f-is-sim').checked;
       document.getElementById('flight-hours-section').classList.toggle('opacity-50', sim);
-      if (sim) ['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].forEach(id => document.getElementById(id).value = '0.0');
+      if (sim) HOUR_INPUT_IDS.forEach(id => document.getElementById(id).value = '0.0');
       else if (autoFill) document.getElementById('f-sim').value = '0.0';
       recalcBlockAndAutoFill(autoFill);
     }
 
-    function getFormDayNightSum() {
-      return round1(['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].reduce((a,id) => a + parseDecimalInput(document.getElementById(id).value), 0));
-    }
+    function getFormDayNightSum() { return round1(HOUR_INPUT_IDS.reduce((a,id) => a + parseDecimalInput(document.getElementById(id).value), 0)); }
 
     function recalcBlockAndAutoFill(allow = true) {
       const sim = document.getElementById('f-is-sim').checked;
@@ -813,12 +837,12 @@
         nightTO: +document.getElementById('f-night-to').value || 0, nightLdg: +document.getElementById('f-night-ldg').value || 0, isSim: sim
       });
       if (sim) {
-        ['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].forEach(id => document.getElementById(id).value = '0.0');
+        HOUR_INPUT_IDS.forEach(id => document.getElementById(id).value = '0.0');
         if (m.rawBlockMins > 0) document.getElementById('f-sim').value = minutesToHKCADDecimal(m.rawBlockMins).toFixed(1);
       } else {
         selectCapacity(m.capacity, false);
         const s = getCapacityColumnSuffix(m.capacity);
-        ['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].forEach(id => document.getElementById(id).value = '0.0');
+        HOUR_INPUT_IDS.forEach(id => document.getElementById(id).value = '0.0');
         document.getElementById(`f-day-${s}`).value = m.dayDec.toFixed(1);
         document.getElementById(`f-night-${s}`).value = m.nightDec.toFixed(1);
       }
@@ -831,13 +855,13 @@
       if (sim) { if (raw > 0) document.getElementById('f-sim').value = full.toFixed(1); updateValidationBanner(); return; }
       const s = getCapacityColumnSuffix(document.getElementById('f-cap').value);
       const nVal = round1(Math.min(parseDecimalInput(document.getElementById(`f-night-${s}`).value), full));
-      ['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].forEach(id => document.getElementById(id).value = '0.0');
+      HOUR_INPUT_IDS.forEach(id => document.getElementById(id).value = '0.0');
       document.getElementById(`f-day-${s}`).value = round1(Math.max(0, full - nVal)).toFixed(1);
       document.getElementById(`f-night-${s}`).value = nVal.toFixed(1);
       updateValidationBanner();
     }
-    function fillAllToDay() { if (!document.getElementById('f-is-sim').checked) { const full = minutesToHKCADDecimal(calculateBlockMinutes(parseClockToMinutes(document.getElementById('f-off').value), parseClockToMinutes(document.getElementById('f-on').value))); ['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].forEach(id => document.getElementById(id).value = '0.0'); document.getElementById(`f-day-${getCapacityColumnSuffix(document.getElementById('f-cap').value)}`).value = full.toFixed(1); updateValidationBanner(); } }
-    function fillAllToNight() { if (!document.getElementById('f-is-sim').checked) { const full = minutesToHKCADDecimal(calculateBlockMinutes(parseClockToMinutes(document.getElementById('f-off').value), parseClockToMinutes(document.getElementById('f-on').value))); ['f-day-p1','f-day-p2','f-day-p2x','f-day-dual','f-night-p1','f-night-p2','f-night-p2x','f-night-dual'].forEach(id => document.getElementById(id).value = '0.0'); document.getElementById(`f-night-${getCapacityColumnSuffix(document.getElementById('f-cap').value)}`).value = full.toFixed(1); updateValidationBanner(); } }
+    function fillAllToDay() { if (!document.getElementById('f-is-sim').checked) { const full = minutesToHKCADDecimal(calculateBlockMinutes(parseClockToMinutes(document.getElementById('f-off').value), parseClockToMinutes(document.getElementById('f-on').value))); HOUR_INPUT_IDS.forEach(id => document.getElementById(id).value = '0.0'); document.getElementById(`f-day-${getCapacityColumnSuffix(document.getElementById('f-cap').value)}`).value = full.toFixed(1); updateValidationBanner(); } }
+    function fillAllToNight() { if (!document.getElementById('f-is-sim').checked) { const full = minutesToHKCADDecimal(calculateBlockMinutes(parseClockToMinutes(document.getElementById('f-off').value), parseClockToMinutes(document.getElementById('f-on').value))); HOUR_INPUT_IDS.forEach(id => document.getElementById(id).value = '0.0'); document.getElementById(`f-night-${getCapacityColumnSuffix(document.getElementById('f-cap').value)}`).value = full.toFixed(1); updateValidationBanner(); } }
 
     function updateValidationBanner() {
       const b = document.getElementById('validation-banner'), t = document.getElementById('validation-text');
@@ -863,15 +887,15 @@
       if (!updateValidationBanner()) { showToast('Resolve validation error first.'); return; }
       const id = document.getElementById('entry-id').value || ('fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
       const sim = document.getElementById('f-is-sim').checked, off = parseClockToMinutes(document.getElementById('f-off').value), on = parseClockToMinutes(document.getElementById('f-on').value);
-      const d1 = parseDecimalInput(document.getElementById('f-day-p1').value), d2 = parseDecimalInput(document.getElementById('f-day-p2').value), dx = parseDecimalInput(document.getElementById('f-day-p2x').value), dd = parseDecimalInput(document.getElementById('f-day-dual').value);
-      const n1 = parseDecimalInput(document.getElementById('f-night-p1').value), n2 = parseDecimalInput(document.getElementById('f-night-p2').value), nx = parseDecimalInput(document.getElementById('f-night-p2x').value), nd = parseDecimalInput(document.getElementById('f-night-dual').value);
+      const d1 = parseDecimalInput(document.getElementById('f-day-p1').value), d1us = parseDecimalInput(document.getElementById('f-day-p1us').value), d2 = parseDecimalInput(document.getElementById('f-day-p2').value), dx = parseDecimalInput(document.getElementById('f-day-p2x').value), dp = parseDecimalInput(document.getElementById('f-day-put').value);
+      const n1 = parseDecimalInput(document.getElementById('f-night-p1').value), n1us = parseDecimalInput(document.getElementById('f-night-p1us').value), n2 = parseDecimalInput(document.getElementById('f-night-p2').value), nx = parseDecimalInput(document.getElementById('f-night-p2x').value), np = parseDecimalInput(document.getElementById('f-night-put').value);
       const entry = {
         id, unit: 'decimal', createdAt: Date.now(), isSim: sim, date: document.getElementById('f-date').value,
         aircraftType: document.getElementById('f-type').value.trim().toUpperCase(), registration: document.getElementById('f-reg').value.trim().toUpperCase(),
         picName: document.getElementById('f-pic').value.trim(), copilotName: document.getElementById('f-copilot').value.trim(), capacity: document.getElementById('f-cap').value,
         depIcao: document.getElementById('f-dep-icao').value.trim().toUpperCase(), offMins: off, arrIcao: document.getElementById('f-arr-icao').value.trim().toUpperCase(), onMins: on,
-        rawBlockMins: (off !== null && on !== null) ? calculateBlockMinutes(off, on) : 0, blockHours: sim ? 0 : round1(d1+d2+dx+dd+n1+n2+nx+nd),
-        dayP1: d1, dayP2: d2, dayP2X: dx, dayDual: dd, nightP1: n1, nightP2: n2, nightP2X: nx, nightDual: nd,
+        rawBlockMins: (off !== null && on !== null) ? calculateBlockMinutes(off, on) : 0, blockHours: sim ? 0 : round1(d1+d1us+d2+dx+dp+n1+n1us+n2+nx+np),
+        dayP1: d1, dayP1US: d1us, dayP2: d2, dayP2X: dx, dayPUT: dp, nightP1: n1, nightP1US: n1us, nightP2: n2, nightP2X: nx, nightPUT: np,
         instHours: parseDecimalInput(document.getElementById('f-inst').value), simHours: parseDecimalInput(document.getElementById('f-sim').value),
         dayTO: Math.max(0, +document.getElementById('f-day-to').value || 0), dayLdg: Math.max(0, +document.getElementById('f-day-ldg').value || 0),
         nightTO: Math.max(0, +document.getElementById('f-night-to').value || 0), nightLdg: Math.max(0, +document.getElementById('f-night-ldg').value || 0),
@@ -956,7 +980,7 @@
       setAIStatus('info', 'Calling Gemini API & applying HKCAD CAD 407 rules...');
 
       let promptText = `Extract all flights or simulator sessions into ONLY a valid JSON array with keys:
-date (YYYY-MM-DD UTC), aircraftType (uppercase), registration (uppercase), picName, copilotName, capacity ("P1"|"P1 U/S"|"P2"|"P2X"|"P U/T"), isSim (boolean), depIcao (4-letter ICAO), offUtc (HH:MM 24h UTC), arrIcao (4-letter ICAO), onUtc (HH:MM 24h UTC), instTime ("HH:MM"), simTime ("HH:MM"), dayTO (int), dayLdg (int), nightTO (int), nightLdg (int), remarks (string).
+date (YYYY-MM-DD UTC), aircraftType (uppercase), registration (uppercase), picName, copilotName, capacity ("P1"|"P1 U/S"|"P2"|"P2X"|"P/UT"), isSim (boolean), depIcao (4-letter ICAO), offUtc (HH:MM 24h UTC), arrIcao (4-letter ICAO), onUtc (HH:MM 24h UTC), instTime ("HH:MM"), simTime ("HH:MM"), dayTO (int), dayLdg (int), nightTO (int), nightLdg (int), remarks (string).
 Convert local times to UTC (adjusting date if crossing midnight), convert IATA to ICAO (e.g. HKG->VHHH, NRT->RJAA, HND->RJTT, LHR->EGLL, DXB->OMDB, SYD->YSSY, PER->YPPH, LAX->KLAX), and extract exact day/night takeoff and landing counts accurately. Return [] if none.`;
       if (hint) promptText += `\nHint: ${hint}`;
       if (rawText) promptText += `\n\nData:\n${rawText}`;
@@ -1013,7 +1037,7 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
         aircraftType: String(item.aircraftType || '').trim().toUpperCase(), registration: String(item.registration || '').trim().toUpperCase(),
         picName: String(item.picName || '').trim(), copilotName: String(item.copilotName || '').trim(),
         capacity: m.capacity, depIcao, offMins, arrIcao, onMins, rawBlockMins: m.rawBlockMins, blockHours: m.totalDec,
-        dayP1: 0, dayP2: 0, dayP2X: 0, dayDual: 0, nightP1: 0, nightP2: 0, nightP2X: 0, nightDual: 0,
+        dayP1: 0, dayP1US: 0, dayP2: 0, dayP2X: 0, dayPUT: 0, nightP1: 0, nightP1US: 0, nightP2: 0, nightP2X: 0, nightPUT: 0,
         instHours: isSim ? instHours : round1(Math.min(instHours, m.totalDec)), simHours: isSim ? simHours : 0,
         dayTO, dayLdg, nightTO, nightLdg, remarks: String(item.remarks || '').trim(), haulType: m.haulType
       };
@@ -1022,9 +1046,10 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
     }
 
     function assignDayNightToCapacityColumns(row, cap, dDec, nDec) {
-      row.dayP1 = row.dayP2 = row.dayP2X = row.dayDual = row.nightP1 = row.nightP2 = row.nightP2X = row.nightDual = 0;
+      row.dayP1 = row.dayP1US = row.dayP2 = row.dayP2X = row.dayPUT = row.nightP1 = row.nightP1US = row.nightP2 = row.nightP2X = row.nightPUT = 0;
       const s = getCapacityColumnSuffix(cap);
-      const md = { p1: 'dayP1', p2: 'dayP2', p2x: 'dayP2X', dual: 'dayDual' }, mn = { p1: 'nightP1', p2: 'nightP2', p2x: 'nightP2X', dual: 'nightDual' };
+      const md = { p1: 'dayP1', p1us: 'dayP1US', p2: 'dayP2', p2x: 'dayP2X', put: 'dayPUT' };
+      const mn = { p1: 'nightP1', p1us: 'nightP1US', p2: 'nightP2', p2x: 'nightP2X', put: 'nightPUT' };
       row[md[s]] = round1(dDec); row[mn[s]] = round1(nDec); row.blockHours = sumDayNightDec(row);
     }
 
@@ -1055,7 +1080,7 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="text" value="${escapeHtml(r.registration)}" onchange="updatePreviewField(${i},'registration',this.value.toUpperCase())" class="${ic} w-20 font-mono uppercase"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="text" value="${escapeHtml(r.picName)}" onchange="updatePreviewField(${i},'picName',this.value)" class="${ic} w-24"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="text" value="${escapeHtml(r.copilotName)}" onchange="updatePreviewField(${i},'copilotName',this.value)" class="${ic} w-24"/></td>
-          <td class="p-1.5 border border-slate-200 dark:border-slate-800"><select onchange="changePreviewCapacity(${i},this.value)" class="${ic} w-20 font-semibold">${['P1','P1 U/S','P2','P2X','P U/T'].map(c=>`<option value="${c}" ${r.capacity===c?'selected':''}>${c}</option>`).join('')}</select></td>
+          <td class="p-1.5 border border-slate-200 dark:border-slate-800"><select onchange="changePreviewCapacity(${i},this.value)" class="${ic} w-20 font-semibold">${['P1','P1 U/S','P2','P2X','P/UT'].map(c=>`<option value="${c}" ${r.capacity===c?'selected':''}>${c}</option>`).join('')}</select></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800 text-center"><input type="checkbox" ${r.isSim?'checked':''} onchange="togglePreviewSim(${i},this.checked)" class="w-4 h-4 accent-amber-600"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="text" value="${escapeHtml(r.depIcao)}" onchange="updatePreviewRoute(${i},'depIcao',this.value.toUpperCase())" class="${ic} w-16 font-mono text-center uppercase"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="text" value="${formatClock(r.offMins)}" onblur="updatePreviewClock(${i},'offMins',this.value)" class="${dc}"/></td>
@@ -1063,13 +1088,15 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="text" value="${formatClock(r.onMins)}" onblur="updatePreviewClock(${i},'onMins',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800 text-center">${r.isSim ? '—' : `${formatMinutes(r.rawBlockMins)} / <strong>${formatDec(r.blockHours)}</strong>`}</td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.dayP1)}" onblur="updatePreviewDec(${i},'dayP1',this.value)" class="${dc}"/></td>
+          <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.dayP1US)}" onblur="updatePreviewDec(${i},'dayP1US',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.dayP2)}" onblur="updatePreviewDec(${i},'dayP2',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.dayP2X)}" onblur="updatePreviewDec(${i},'dayP2X',this.value)" class="${dc}"/></td>
-          <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.dayDual)}" onblur="updatePreviewDec(${i},'dayDual',this.value)" class="${dc}"/></td>
+          <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.dayPUT)}" onblur="updatePreviewDec(${i},'dayPUT',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.nightP1)}" onblur="updatePreviewDec(${i},'nightP1',this.value)" class="${dc}"/></td>
+          <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.nightP1US)}" onblur="updatePreviewDec(${i},'nightP1US',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.nightP2)}" onblur="updatePreviewDec(${i},'nightP2',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.nightP2X)}" onblur="updatePreviewDec(${i},'nightP2X',this.value)" class="${dc}"/></td>
-          <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.nightDual)}" onblur="updatePreviewDec(${i},'nightDual',this.value)" class="${dc}"/></td>
+          <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.nightPUT)}" onblur="updatePreviewDec(${i},'nightPUT',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.instHours)}" onblur="updatePreviewDec(${i},'instHours',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" step="0.1" min="0" value="${formatDec(r.simHours)}" onblur="updatePreviewDec(${i},'simHours',this.value)" class="${dc}"/></td>
           <td class="p-1.5 border border-slate-200 dark:border-slate-800"><input type="number" min="0" value="${r.dayTO}" onchange="updatePreviewTOLdg(${i},'dayTO',this.value)" class="${nc}"/></td>
@@ -1089,20 +1116,20 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
     function changePreviewCapacity(i, nc) {
       const r = aiPreviewRows[i], oc = r.capacity; r.capacity = nc;
       if (!r.isSim && getCapacityColumnSuffix(oc) !== getCapacityColumnSuffix(nc)) {
-        assignDayNightToCapacityColumns(r, nc, round1(r.dayP1+r.dayP2+r.dayP2X+r.dayDual), round1(r.nightP1+r.nightP2+r.nightP2X+r.nightDual));
+        assignDayNightToCapacityColumns(r, nc, round1(r.dayP1+r.dayP1US+r.dayP2+r.dayP2X+r.dayPUT), round1(r.nightP1+r.nightP1US+r.nightP2+r.nightP2X+r.nightPUT));
       }
       renderAIPreviewTable();
     }
     function togglePreviewSim(i, sim) {
       const r = aiPreviewRows[i]; r.isSim = sim;
-      if (sim) { if (r.simHours === 0) r.simHours = r.blockHours || minutesToHKCADDecimal(r.rawBlockMins); r.blockHours = 0; r.dayP1=r.dayP2=r.dayP2X=r.dayDual=r.nightP1=r.nightP2=r.nightP2X=r.nightDual=0; renderAIPreviewTable(); }
+      if (sim) { if (r.simHours === 0) r.simHours = r.blockHours || minutesToHKCADDecimal(r.rawBlockMins); r.blockHours = 0; r.dayP1=r.dayP1US=r.dayP2=r.dayP2X=r.dayPUT=r.nightP1=r.nightP1US=r.nightP2=r.nightP2X=r.nightPUT=0; renderAIPreviewTable(); }
       else { r.simHours = 0; reapplyPreviewHKCADRules(i, false); }
     }
     function reapplyPreviewHKCADRules(i, keepCap = false) {
       const r = aiPreviewRows[i], m = computeHKCADFlightMetrics({ depIcao: r.depIcao, arrIcao: r.arrIcao, offMins: r.offMins, onMins: r.onMins, dayTO: r.dayTO, dayLdg: r.dayLdg, nightTO: r.nightTO, nightLdg: r.nightLdg, isSim: r.isSim, capacityOverride: keepCap ? r.capacity : undefined });
       r.rawBlockMins = m.rawBlockMins; r.haulType = m.haulType;
       if (!r.isSim) { r.capacity = m.capacity; assignDayNightToCapacityColumns(r, r.capacity, m.dayDec, m.nightDec); if (r.instHours > r.blockHours) r.instHours = r.blockHours; }
-      else { r.blockHours = 0; r.dayP1=r.dayP2=r.dayP2X=r.dayDual=r.nightP1=r.nightP2=r.nightP2X=r.nightDual=0; if (r.simHours === 0 && r.rawBlockMins > 0) r.simHours = minutesToHKCADDecimal(r.rawBlockMins); }
+      else { r.blockHours = 0; r.dayP1=r.dayP1US=r.dayP2=r.dayP2X=r.dayPUT=r.nightP1=r.nightP1US=r.nightP2=r.nightP2X=r.nightPUT=0; if (r.simHours === 0 && r.rawBlockMins > 0) r.simHours = minutesToHKCADDecimal(r.rawBlockMins); }
       renderAIPreviewTable();
     }
     function toggleAllPreviewSelection(c) { aiPreviewRows.forEach(r => r.selected = c); renderAIPreviewTable(); }
@@ -1112,7 +1139,7 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       const sel = aiPreviewRows.filter(r => r.selected); if (!sel.length) return showToast('Select at least one flight.');
       if (sel.some(r => !isPreviewRowValid(r))) return setAIStatus('error', 'Fix highlighted rows before adding.');
       const now = Date.now();
-      sel.forEach((r, i) => entries.push({ id: 'fl_' + now + '_' + i + '_' + Math.random().toString(36).slice(2,6), unit: 'decimal', createdAt: now + i, isSim: r.isSim, date: r.date, aircraftType: r.aircraftType, registration: r.registration || (r.isSim ? 'SIM' : ''), picName: r.picName || 'SELF', copilotName: r.copilotName || '', capacity: r.capacity, depIcao: r.depIcao, offMins: r.offMins, arrIcao: r.arrIcao, onMins: r.onMins, rawBlockMins: r.rawBlockMins, blockHours: r.blockHours, dayP1: r.dayP1, dayP2: r.dayP2, dayP2X: r.dayP2X, dayDual: r.dayDual, nightP1: r.nightP1, nightP2: r.nightP2, nightP2X: r.nightP2X, nightDual: r.nightDual, instHours: r.instHours, simHours: r.simHours, dayTO: r.dayTO, dayLdg: r.dayLdg, nightTO: r.nightTO, nightLdg: r.nightLdg, remarks: r.remarks }));
+      sel.forEach((r, i) => entries.push({ id: 'fl_' + now + '_' + i + '_' + Math.random().toString(36).slice(2,6), unit: 'decimal', createdAt: now + i, isSim: r.isSim, date: r.date, aircraftType: r.aircraftType, registration: r.registration || (r.isSim ? 'SIM' : ''), picName: r.picName || 'SELF', copilotName: r.copilotName || '', capacity: r.capacity, depIcao: r.depIcao, offMins: r.offMins, arrIcao: r.arrIcao, onMins: r.onMins, rawBlockMins: r.rawBlockMins, blockHours: r.blockHours, dayP1: r.dayP1, dayP1US: r.dayP1US, dayP2: r.dayP2, dayP2X: r.dayP2X, dayPUT: r.dayPUT, nightP1: r.nightP1, nightP1US: r.nightP1US, nightP2: r.nightP2, nightP2X: r.nightP2X, nightPUT: r.nightPUT, instHours: r.instHours, simHours: r.simHours, dayTO: r.dayTO, dayLdg: r.dayLdg, nightTO: r.nightTO, nightLdg: r.nightLdg, remarks: r.remarks }));
       persistEntries(); updatePilotSubtitle(); clearAIPreview(); switchMainTab('logbook'); showToast(`Added ${sel.length} flight(s)!`);
     }
 
@@ -1120,8 +1147,8 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
     function openSettingsModal() {
       document.getElementById('s-pilot-name').value = settings.pilotName || ''; document.getElementById('s-license-no').value = settings.licenseNo || '';
       const o = settings.opening;
-      document.getElementById('ob-day-p1').value = formatDec(o.dayP1); document.getElementById('ob-day-p2').value = formatDec(o.dayP2); document.getElementById('ob-day-p2x').value = formatDec(o.dayP2X); document.getElementById('ob-day-dual').value = formatDec(o.dayDual);
-      document.getElementById('ob-night-p1').value = formatDec(o.nightP1); document.getElementById('ob-night-p2').value = formatDec(o.nightP2); document.getElementById('ob-night-p2x').value = formatDec(o.nightP2X); document.getElementById('ob-night-dual').value = formatDec(o.nightDual);
+      document.getElementById('ob-day-p1').value = formatDec(o.dayP1); document.getElementById('ob-day-p1us').value = formatDec(o.dayP1US); document.getElementById('ob-day-p2').value = formatDec(o.dayP2); document.getElementById('ob-day-p2x').value = formatDec(o.dayP2X); document.getElementById('ob-day-put').value = formatDec(o.dayPUT);
+      document.getElementById('ob-night-p1').value = formatDec(o.nightP1); document.getElementById('ob-night-p1us').value = formatDec(o.nightP1US); document.getElementById('ob-night-p2').value = formatDec(o.nightP2); document.getElementById('ob-night-p2x').value = formatDec(o.nightP2X); document.getElementById('ob-night-put').value = formatDec(o.nightPUT);
       document.getElementById('ob-inst').value = formatDec(o.inst); document.getElementById('ob-sim').value = formatDec(o.sim);
       document.getElementById('ob-day-to').value = o.dayTO || 0; document.getElementById('ob-day-ldg').value = o.dayLdg || 0; document.getElementById('ob-night-to').value = o.nightTO || 0; document.getElementById('ob-night-ldg').value = o.nightLdg || 0;
       document.getElementById('settings-modal').classList.remove('hidden');
@@ -1131,8 +1158,8 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       ev.preventDefault();
       settings.pilotName = document.getElementById('s-pilot-name').value.trim(); settings.licenseNo = document.getElementById('s-license-no').value.trim().toUpperCase();
       const o = {
-        dayP1: parseDecimalInput(document.getElementById('ob-day-p1').value), dayP2: parseDecimalInput(document.getElementById('ob-day-p2').value), dayP2X: parseDecimalInput(document.getElementById('ob-day-p2x').value), dayDual: parseDecimalInput(document.getElementById('ob-day-dual').value),
-        nightP1: parseDecimalInput(document.getElementById('ob-night-p1').value), nightP2: parseDecimalInput(document.getElementById('ob-night-p2').value), nightP2X: parseDecimalInput(document.getElementById('ob-night-p2x').value), nightDual: parseDecimalInput(document.getElementById('ob-night-dual').value),
+        dayP1: parseDecimalInput(document.getElementById('ob-day-p1').value), dayP1US: parseDecimalInput(document.getElementById('ob-day-p1us').value), dayP2: parseDecimalInput(document.getElementById('ob-day-p2').value), dayP2X: parseDecimalInput(document.getElementById('ob-day-p2x').value), dayPUT: parseDecimalInput(document.getElementById('ob-day-put').value),
+        nightP1: parseDecimalInput(document.getElementById('ob-night-p1').value), nightP1US: parseDecimalInput(document.getElementById('ob-night-p1us').value), nightP2: parseDecimalInput(document.getElementById('ob-night-p2').value), nightP2X: parseDecimalInput(document.getElementById('ob-night-p2x').value), nightPUT: parseDecimalInput(document.getElementById('ob-night-put').value),
         inst: parseDecimalInput(document.getElementById('ob-inst').value), sim: parseDecimalInput(document.getElementById('ob-sim').value),
         dayTO: +document.getElementById('ob-day-to').value || 0, dayLdg: +document.getElementById('ob-day-ldg').value || 0, nightTO: +document.getElementById('ob-night-to').value || 0, nightLdg: +document.getElementById('ob-night-ldg').value || 0
       };
@@ -1143,18 +1170,18 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
     function clearAllData() { if (!confirm('Delete ALL flight entries?')) return; entries = []; persistEntries(); updatePilotSubtitle(); closeSettingsModal(); renderLogbook(); }
     function loadSampleData() {
       const s = [
-        { date: '2026-11-04', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. C.Chan', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'RJTT', onUtc: '05:15', dayTO: 1, dayLdg: 1, nightTO: 0, nightLdg: 0, instTime: '03:40', remarks: 'Short-haul 100% -> P1 U/S' },
+        { date: '2026-11-04', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. C.Chan', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'RJTT', onUtc: '05:15', dayTO: 1, dayLdg: 1, nightTO: 0, nightLdg: 0, instTime: '03:40', remarks: 'Short-haul 100% -> P1(U/S)' },
         { date: '2026-11-06', aircraftType: 'B777-300ER', registration: 'B-KPY', picName: 'Capt. C.Chan', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '16:30', arrIcao: 'EGLL', onUtc: '05:30', dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0, instTime: '08:00', remarks: 'Long-haul (1/2+1.5h) -> P2' },
-        { date: '2026-11-12', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. M.Ho', copilotName: 'SELF', isSim: false, depIcao: 'OMDB', offUtc: '18:00', arrIcao: 'VHHH', onUtc: '02:00', dayTO: 0, dayLdg: 1, nightTO: 1, nightLdg: 0, instTime: '04:00', remarks: 'Return VHHH checks OMDB (1/3+1.5h)' },
-        { date: '2026-11-14', aircraftType: 'A350-900', registration: 'B-LRB', picName: 'Capt. K.Lam', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '07:00', arrIcao: 'YPPH', onUtc: '14:45', dayTO: 1, dayLdg: 0, nightTO: 0, nightLdg: 1, instTime: '06:00', remarks: 'Perth YPPH Short-haul 100%' },
-        { date: '2026-11-20', aircraftType: 'A350 FFS-D', registration: 'HKCAD-SIM4', picName: 'TRE R.Tse', copilotName: 'SELF', isSim: true, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'VHHH', onUtc: '05:00', dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0, instTime: '04:00', simTime: '04:00', remarks: 'LPC / OPC Sim Check' }
+        { date: '2026-11-12', aircraftType: 'A350-900', registration: 'B-LRA', picName: 'Capt. M.Ho', copilotName: 'SELF', isSim: false, depIcao: 'OMDB', offUtc: '18:00', arrIcao: 'VHHH', onUtc: '02:00', dayTO: 0, dayLdg: 1, nightTO: 1, nightLdg: 0, instTime: '04:00', remarks: 'Return VHHH checks OMDB -> P1(U/S)' },
+        { date: '2026-11-14', aircraftType: 'A350-900', registration: 'B-LRB', picName: 'Capt. K.Lam', copilotName: 'SELF', isSim: false, depIcao: 'VHHH', offUtc: '07:00', arrIcao: 'YPPH', onUtc: '14:45', dayTO: 1, dayLdg: 0, nightTO: 0, nightLdg: 1, instTime: '06:00', remarks: 'Perth YPPH Short-haul 100% -> P1(U/S)' },
+        { date: '2026-11-20', aircraftType: 'A350 FFS-D', registration: 'HKCAD-SIM4', picName: 'TRE R.Tse', copilotName: 'SELF', isSim: true, depIcao: 'VHHH', offUtc: '01:00', arrIcao: 'VHHH', onUtc: '05:00', dayTO: 0, dayLdg: 0, nightTO: 0, nightLdg: 0, instTime: '04:00', simTime: '04:00', remarks: 'LPC / OPC Sim Check (P/UT)' }
       ];
       s.forEach((it, i) => { const n = normalizeAIParsedItem(it, i); n.id = 'smp_' + Date.now() + '_' + i; n.createdAt = Date.now() + i; entries.push(n); });
       persistEntries(); updatePilotSubtitle(); renderLogbook(); showToast('Loaded 5 sample HKCAD flights.');
     }
 
     function exportJSONBackup() {
-      const blob = new Blob([JSON.stringify({ format: 'HKCAD_CAD407_LOGBOOK_BACKUP', version: 2, unit: 'decimal', exportedAt: new Date().toISOString(), settings, entries: getSortedEntries() }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ format: 'HKCAD_CAD407_LOGBOOK_BACKUP', version: 3, unit: 'decimal', exportedAt: new Date().toISOString(), settings, entries: getSortedEntries() }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = `HKCAD_CAD407_Backup_${new Date().toISOString().slice(0,10)}.json`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -1167,11 +1194,11 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
         try {
           const d = JSON.parse(e.target.result); if (!d || !Array.isArray(d.entries)) throw new Error('Invalid JSON.');
           if (confirm(`Found ${d.entries.length} entries.\nOK = REPLACE current logbook.\nCancel = MERGE new entries.`)) {
-            entries = d.entries.map(migrateLegacyEntry);
-            if (d.settings) { settings = { ...settings, ...d.settings, schemaVersion: 2, opening: migrateLegacyOpening(d.settings.opening, d.settings.schemaVersion || d.version) }; persistSettings(); applyTheme(); }
+            entries = d.entries.map(migrateEntry);
+            if (d.settings) { settings = { ...settings, ...d.settings, schemaVersion: 3, opening: migrateOpening(d.settings.opening, d.settings.schemaVersion || d.version) }; persistSettings(); applyTheme(); }
           } else {
             const ids = new Set(entries.map(x => x.id));
-            d.entries.forEach(it => { if (!ids.has(it.id)) entries.push(migrateLegacyEntry(it)); });
+            d.entries.forEach(it => { if (!ids.has(it.id)) entries.push(migrateEntry(it)); });
           }
           persistEntries(); updatePilotSubtitle(); renderLogbook(); showToast('Backup imported.');
         } catch (err) { alert('Import failed: ' + err.message); }
@@ -1179,7 +1206,7 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
       r.readAsText(f);
     }
 
-    // HKCAD CAD 407 A4 Landscape PDF Export (1 Decimal Place Totals)
+    // HKCAD CAD 407 A4 Landscape PDF Export (28 columns, P1(U/S) & P/UT, 1 Decimal Place Totals)
     function exportHKCADPDF() {
       if (!window.jspdf || !window.jspdf.jsPDF) return alert('PDF library unavailable offline without cache.');
       const { jsPDF } = window.jspdf;
@@ -1205,17 +1232,17 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
           body.push(e ? [
             e.date, e.aircraftType, e.registration, e.picName, e.copilotName || '', e.isSim ? `SIM\n(${e.capacity})` : e.capacity,
             e.depIcao, formatClock(e.offMins), e.arrIcao, formatClock(e.onMins), e.isSim ? '-' : formatDec(e.blockHours),
-            formatDec(e.dayP1, true), formatDec(e.dayP2, true), formatDec(e.dayP2X, true), formatDec(e.dayDual, true),
-            formatDec(e.nightP1, true), formatDec(e.nightP2, true), formatDec(e.nightP2X, true), formatDec(e.nightDual, true),
+            formatDec(e.dayP1, true), formatDec(e.dayP1US, true), formatDec(e.dayP2, true), formatDec(e.dayP2X, true), formatDec(e.dayPUT, true),
+            formatDec(e.nightP1, true), formatDec(e.nightP1US, true), formatDec(e.nightP2, true), formatDec(e.nightP2X, true), formatDec(e.nightPUT, true),
             formatDec(e.instHours, true), formatDec(e.simHours, true),
             e.dayTO ? String(e.dayTO) : '', e.dayLdg ? String(e.dayLdg) : '', e.nightTO ? String(e.nightTO) : '', e.nightLdg ? String(e.nightLdg) : '',
             e.remarks || ''
-          ] : new Array(26).fill(''));
+          ] : new Array(28).fill(''));
         }
         const sRow = (lbl, t, fill, bold = true) => [
           { content: lbl, colSpan: 10, styles: { halign: 'right', fontStyle: bold ? 'bold' : 'normal', fillColor: fill } },
           { content: formatDec(t.block), styles: { fontStyle: 'bold', fillColor: fill } },
-          ...[t.dayP1,t.dayP2,t.dayP2X,t.dayDual,t.nightP1,t.nightP2,t.nightP2X,t.nightDual,t.inst,t.sim].map(v => ({ content: formatDec(v), styles: { fontStyle: bold ? 'bold' : 'normal', fillColor: fill } })),
+          ...[t.dayP1,t.dayP1US,t.dayP2,t.dayP2X,t.dayPUT,t.nightP1,t.nightP1US,t.nightP2,t.nightP2X,t.nightPUT,t.inst,t.sim].map(v => ({ content: formatDec(v), styles: { fontStyle: bold ? 'bold' : 'normal', fillColor: fill } })),
           ...[t.dayTO,t.dayLdg,t.nightTO,t.nightLdg].map(v => ({ content: String(v), styles: { fontStyle: bold ? 'bold' : 'normal', fillColor: fill } })),
           { content: '', styles: { fillColor: fill } }
         ];
@@ -1224,15 +1251,15 @@ Convert local times to UTC (adjusting date if crossing midnight), convert IATA t
         body.push(sRow('CARRIED FORWARD / GRAND TOTAL', cf, [226, 232, 240], true));
 
         doc.autoTable({
-          startY: 18, margin: { left: 7.5, right: 7.5, top: 18, bottom: 20 }, tableWidth: 281.5, theme: 'grid',
-          styles: { font: 'helvetica', fontSize: 6.2, cellPadding: { top: 1.1, right: 0.9, bottom: 1.1, left: 0.9 }, lineColor: [148, 163, 184], lineWidth: 0.18, textColor: [15, 23, 42], halign: 'center', valign: 'middle', minCellHeight: 6.8 },
-          headStyles: { fillColor: [11, 30, 59], textColor: [255, 255, 255], fontSize: 5.8, fontStyle: 'bold', halign: 'center', valign: 'middle', cellPadding: 1 },
+          startY: 18, margin: { left: 7.5, right: 7.5, top: 18, bottom: 20 }, tableWidth: 281, theme: 'grid',
+          styles: { font: 'helvetica', fontSize: 5.9, cellPadding: { top: 1.1, right: 0.7, bottom: 1.1, left: 0.7 }, lineColor: [148, 163, 184], lineWidth: 0.18, textColor: [15, 23, 42], halign: 'center', valign: 'middle', minCellHeight: 6.8 },
+          headStyles: { fillColor: [11, 30, 59], textColor: [255, 255, 255], fontSize: 5.5, fontStyle: 'bold', halign: 'center', valign: 'middle', cellPadding: 0.9 },
           head: [
-            [{ content: 'DATE', rowSpan: 2 }, { content: 'AIRCRAFT', colSpan: 2 }, { content: 'CREW', colSpan: 2 }, { content: 'CAP.', rowSpan: 2 }, { content: 'DEPARTURE', colSpan: 2 }, { content: 'ARRIVAL', colSpan: 2 }, { content: 'CREDITED\nHOURS', rowSpan: 2 }, { content: 'DAY FLYING', colSpan: 4 }, { content: 'NIGHT FLYING', colSpan: 4 }, { content: 'INST.', rowSpan: 2 }, { content: 'SIM.', rowSpan: 2 }, { content: 'TAKEOFFS & LDG', colSpan: 4 }, { content: 'REMARKS', rowSpan: 2 }],
-            ['TYPE', 'REG.', 'PIC', 'CO-PILOT / STU', 'ICAO', 'OFF', 'ICAO', 'ON', 'P1', 'P2', 'P2X', 'DUAL', 'P1', 'P2', 'P2X', 'DUAL', 'D TO', 'D LD', 'N TO', 'N LD']
+            [{ content: 'DATE', rowSpan: 2 }, { content: 'AIRCRAFT', colSpan: 2 }, { content: 'CREW', colSpan: 2 }, { content: 'CAP.', rowSpan: 2 }, { content: 'DEPARTURE', colSpan: 2 }, { content: 'ARRIVAL', colSpan: 2 }, { content: 'CRED.\nHRS', rowSpan: 2 }, { content: 'DAY FLYING', colSpan: 5 }, { content: 'NIGHT FLYING', colSpan: 5 }, { content: 'INST.', rowSpan: 2 }, { content: 'SIM.', rowSpan: 2 }, { content: 'TAKEOFFS & LDG', colSpan: 4 }, { content: 'REMARKS', rowSpan: 2 }],
+            ['TYPE', 'REG.', 'PIC', 'CO-PILOT / STU', 'ICAO', 'OFF', 'ICAO', 'ON', 'P1', 'P1(U/S)', 'P2', 'P2X', 'P/UT', 'P1', 'P1(U/S)', 'P2', 'P2X', 'P/UT', 'D TO', 'D LD', 'N TO', 'N LD']
           ],
           body,
-          columnStyles: { 0:{cellWidth:15,halign:'left'}, 1:{cellWidth:11,halign:'left'}, 2:{cellWidth:11,halign:'left'}, 3:{cellWidth:18,halign:'left'}, 4:{cellWidth:18,halign:'left'}, 5:{cellWidth:9.5}, 6:{cellWidth:9}, 7:{cellWidth:9}, 8:{cellWidth:9}, 9:{cellWidth:9}, 10:{cellWidth:10.5,fontStyle:'bold'}, 11:{cellWidth:9.5}, 12:{cellWidth:9.5}, 13:{cellWidth:9.5}, 14:{cellWidth:9.5}, 15:{cellWidth:9.5}, 16:{cellWidth:9.5}, 17:{cellWidth:9.5}, 18:{cellWidth:9.5}, 19:{cellWidth:9.5}, 20:{cellWidth:9.5}, 21:{cellWidth:7}, 22:{cellWidth:7}, 23:{cellWidth:7}, 24:{cellWidth:7}, 25:{cellWidth:29.5,halign:'left'} }
+          columnStyles: { 0:{cellWidth:14.5,halign:'left'}, 1:{cellWidth:10.5,halign:'left'}, 2:{cellWidth:10.5,halign:'left'}, 3:{cellWidth:16.5,halign:'left'}, 4:{cellWidth:16.5,halign:'left'}, 5:{cellWidth:9.5}, 6:{cellWidth:8.5}, 7:{cellWidth:8.5}, 8:{cellWidth:8.5}, 9:{cellWidth:8.5}, 10:{cellWidth:10,fontStyle:'bold'}, 11:{cellWidth:9}, 12:{cellWidth:9.5}, 13:{cellWidth:8.5}, 14:{cellWidth:8.5}, 15:{cellWidth:8.5}, 16:{cellWidth:9}, 17:{cellWidth:9.5}, 18:{cellWidth:8.5}, 19:{cellWidth:8.5}, 20:{cellWidth:8.5}, 21:{cellWidth:8.5}, 22:{cellWidth:8.5}, 23:{cellWidth:6.5}, 24:{cellWidth:6.5}, 25:{cellWidth:6.5}, 26:{cellWidth:6.5}, 27:{cellWidth:28,halign:'left'} }
         });
 
         const cy = 197;
